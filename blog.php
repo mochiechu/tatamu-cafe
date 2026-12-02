@@ -60,14 +60,14 @@
         <p class="lead">Tips, info menu, dan cerita seputar kafe. Artikel baru akan muncul di sini.</p>
       </section>
 
-      <!-- Tambah artikel: salin satu <button class="card post-card"> dan satu <template>, ganti isinya. -->
+      <!-- Tambah artikel: salin satu kartu dan satu template, ganti isinya. -->
       <section class="block-sm inset" id="daftar">
       <div class="blog-filter-bar">
         <label class="blog-filter-field"><span>Kategori artikel</span><select id="blog-category-filter"><option value="">Semua kategori</option></select></label>
         <p id="blog-filter-status" aria-live="polite"></p>
       </div>
       <div class="cards">
-        <button class="card post-card" type="button" data-post="post-wfc">
+        <a class="card post-card" href="<?= tatamu_url('artikel.php?slug=wfc') ?>" data-post="post-wfc">
           <div class="card-photo ph-pistachio">
             <img class="photo" data-photo loading="lazy" alt="Meja kerja di Tatamu"
                  src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/ce305672-6da8-4c81-80b5-c3853afd35d1_800w.jpg">
@@ -78,9 +78,9 @@
             <p>Indoor ber-AC atau outdoor? Ini cara memilih tempat duduk sesuai kebutuhanmu.</p>
             <div class="card-foot"><span>3 menit baca</span><span class="read">Baca artikel</span></div>
           </div>
-        </button>
+        </a>
 
-        <button class="card post-card" type="button" data-post="post-gelato">
+        <a class="card post-card" href="<?= tatamu_url('artikel.php?slug=gelato') ?>" data-post="post-gelato">
           <div class="card-photo ph-berry">
             <img class="photo" data-photo loading="lazy" alt="Gelato"
                  src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/5fe49f96-1c36-4800-8d69-bcddec308154_1600w.webp">
@@ -91,9 +91,9 @@
             <p>Kenapa gelato jadi andalan di sini, dan pasangan minuman yang pas untuknya.</p>
             <div class="card-foot"><span>2 menit baca</span><span class="read">Baca artikel</span></div>
           </div>
-        </button>
+        </a>
 
-        <button class="card post-card" type="button" data-post="post-menu">
+        <a class="card post-card" href="<?= tatamu_url('artikel.php?slug=menu') ?>" data-post="post-menu">
           <div class="card-photo ph-latte">
             <img class="photo" data-photo loading="lazy" alt="Menu Tatamu"
                  src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/0acbf0ca-a573-48bb-8153-e1d57e4604ce_1600w.webp">
@@ -104,68 +104,19 @@
             <p>Panduan singkat buat yang baru pertama kali datang dan bingung mau pesan apa.</p>
             <div class="card-foot"><span>3 menit baca</span><span class="read">Baca artikel</span></div>
           </div>
-        </button>
+        </a>
       </div>
       <p class="blog-empty" id="blog-empty" hidden>Tidak ada artikel dalam kategori ini.</p>
 
-      <template id="post-wfc">
-        <article class="post">
-          <span class="kicker">Workspace · 3 menit baca</span>
-          <h2>Work from cafe di Purworejo: kenapa Tatamu enak untuk kerja dan belajar</h2>
-          <p class="lead">Mencari tempat yang nyaman untuk membuka laptop di Purworejo? Tatamu dibuat memang untuk itu: tempat nongkrong yang juga enak dipakai bekerja.</p>
-          <h3>Dua pilihan suasana</h3>
-          <p>Tatamu punya area indoor ber-AC dan area outdoor. Indoor cocok kalau kamu butuh suasana sejuk dan lebih tenang untuk fokus. Outdoor cocok kalau kamu lebih betah di udara terbuka, atau datang bareng teman dan ingin ngobrol lebih santai.</p>
-          <h3>Mudah dijangkau</h3>
-          <p>Lokasinya di Jl. Kemuning, Kepatihan, dekat alun-alun dan kampus. Itu sebabnya banyak mahasiswa dan pekerja lepas yang mampir. Tatamu buka setiap hari pukul 10.00 sampai 23.00, jadi kamu bebas memilih: kerja dari siang atau lanjut sampai malam.</p>
-          <h3>Tips supaya nyaman</h3>
-          <p>Datang agak siang kalau ingin memilih meja. Pesan minuman dulu, lalu selipkan satu scoop gelato sebagai jeda di tengah pekerjaan. Kalau datang beramai-ramai, pesan meja lebih dulu lewat form di bagian Pesan Meja.</p>
-          <p class="post-note">Fasilitas seperti wifi dan colokan sebaiknya ditanyakan langsung lewat WhatsApp agar infonya selalu terbaru.</p>
-        </article>
-      </template>
-      <template id="post-gelato">
-        <article class="post">
-          <span class="kicker">Gelato · 2 menit baca</span>
-          <h2>Gelato homemade Tatamu: satu scoop untuk jeda manis</h2>
-          <p class="lead">Nama Tatamu memang menyebut gelato di belakangnya. Itu bukan tempelan: gelato buatan sendiri adalah salah satu alasan utama orang datang kembali.</p>
-          <h3>Dibuat sendiri</h3>
-          <p>Gelato di Tatamu adalah homemade, dengan rasa yang kaya. Salah satu yang pernah dipesan pengunjung adalah chocolate matcha. Pilihan rasa bisa berganti dari waktu ke waktu, jadi tanyakan rasa yang tersedia hari itu saat memesan.</p>
-          <h3>Pasangan yang pas</h3>
-          <p>Coffee latte dan gelato adalah kombinasi yang sering jadi andalan: pahit dan manis, panas dan dingin dalam satu meja. Kalau ingin yang lebih segar, coba gelato bersama minuman buah seperti lycheeberry.</p>
-          <h3>Untuk siapa?</h3>
-          <p>Untuk semua orang. Satu scoop cukup untuk jeda singkat, dan porsi lebih banyak enak dinikmati bareng keluarga atau teman. Harga di Tatamu termasuk ramah di kantong, dengan kisaran Rp25–50 ribu per orang.</p>
-        </article>
-      </template>
-      <template id="post-menu">
-        <article class="post">
-          <span class="kicker">Menu · 3 menit baca</span>
-          <h2>Menu yang sering dipesan: dari frappe tiramisu sampai nasi goreng tatamu</h2>
-          <p class="lead">Baru pertama kali ke Tatamu dan bingung mau pesan apa? Ini daftar yang sering disebut pengunjung di ulasan mereka.</p>
-          <h3>Untuk diminum</h3>
-          <ul class="post-list">
-            <li><b>Coffee latte</b>: andalan buat pencinta kopi.</li>
-            <li><b>Frappe tiramisu</b>: dingin, creamy, dan manis.</li>
-            <li><b>Lycheeberry</b>: pilihan segar saat cuaca panas.</li>
-            <li><b>Sunrise margarita</b>: minuman warna-warni yang enak difoto.</li>
-          </ul>
-          <h3>Untuk dimakan</h3>
-          <ul class="post-list">
-            <li><b>Waffle</b>: camilan manis yang cocok dipadukan dengan gelato.</li>
-            <li><b>Spaghetti bolognese</b>: makanan berat yang aman untuk semua usia.</li>
-            <li><b>Nasi goreng tatamu</b>: menu nasi khas yang sering direkomendasikan.</li>
-            <li><b>Dimsum siomay</b>: pendamping ngobrol yang ringan.</li>
-          </ul>
-          <h3>Soal harga</h3>
-          <p>Kisaran pengeluaran sekitar Rp25–50 ribu per orang, dan beberapa menu minuman dilaporkan mulai dari belasan ribu rupiah.</p>
-          <p class="post-note">Menu dan harga bisa berubah. Tanyakan daftar terbaru lewat WhatsApp atau lihat Instagram @tatamu.cafe.</p>
-        </article>
-      </template>
+      <?php require __DIR__ . '/includes/blog-fallback-articles.php'; ?>
       </section>
     </main>
 
     <footer class="footer">
       <div class="footer-brand">
         <a href="<?= tatamu_url('index.php') ?>" aria-label="TATAMU, ke beranda"><img src="<?= tatamu_url('assets/logo-tatamu-horizontal-espresso.webp') ?>" alt="TATAMU" width="170" height="46"></a>
-        <p>Tatamu Cafe &amp; Gelato. Hangout space di Jl. Kemuning, Purworejo. Buka setiap hari 10.00–23.00.</p>
+        <p>Tatamu Cafe &amp; Gelato. Hangout space di Purworejo. Buka setiap hari 10.00–23.00.</p>
+        <p class="footer-address">Jl. Kemuning, Kepatihan, Kec. Purworejo, Kab. Purworejo, Jawa Tengah 54151</p>
       </div>
       <div class="footer-cols">
         <div>
@@ -177,13 +128,6 @@
           </ul>
         </div>
         <div>
-          <h4>Kunjungi</h4>
-          <ul>
-            <li><a href="<?= tatamu_url('index.php#kunjungi') ?>">Lokasi dan jam buka</a></li>
-            <li><a href="#" data-wa target="_blank" rel="noopener">WhatsApp</a></li>
-          </ul>
-        </div>
-        <div>
           <h4>Ikuti</h4>
           <a class="icon-btn soft" href="https://www.instagram.com/tatamu.cafe/" target="_blank" rel="noopener" aria-label="Instagram TATAMU"><svg class="ico"><use href="#i-instagram"/></svg></a>
         </div>
@@ -191,11 +135,6 @@
     </footer>
     <p class="copyright">© 2026 TATAMU Cafe &amp; Gelato, Purworejo.</p>
   </div>
-
-  <dialog class="post-dialog" id="post-dialog" aria-label="Artikel blog">
-    <button class="post-close" type="button" aria-label="Tutup artikel">&times;</button>
-    <div class="post-content" id="post-content"></div>
-  </dialog>
 
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
   <script src="<?= tatamu_url('js/site/tatamu-data.js') ?>"></script>

@@ -274,7 +274,8 @@
     <footer class="footer">
       <div class="footer-brand">
         <a href="#home" aria-label="TATAMU, ke atas"><img src="<?= tatamu_url('assets/logo-tatamu-horizontal-espresso.webp') ?>" alt="TATAMU" width="170" height="46"></a>
-        <p>Tatamu Cafe &amp; Gelato. Hangout space di Jl. Kemuning, Purworejo.</p>
+        <p>Tatamu Cafe &amp; Gelato. Hangout space di Purworejo.</p>
+        <p class="footer-address">Jl. Kemuning, Kepatihan, Kec. Purworejo, Kab. Purworejo, Jawa Tengah 54151</p>
       </div>
       <div class="footer-cols">
         <div>
@@ -283,13 +284,6 @@
             <li><a href="#cerita">Tentang</a></li>
             <li><a href="<?= tatamu_url('menu.php') ?>">Menu</a></li>
             <li><a href="<?= tatamu_url('blog.php') ?>">Blog</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Kunjungi</h4>
-          <ul>
-            <li><a href="#kunjungi">Lokasi dan jam buka</a></li>
-            <li><a href="#" data-wa target="_blank" rel="noopener">WhatsApp</a></li>
           </ul>
         </div>
         <div>

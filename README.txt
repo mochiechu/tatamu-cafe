@@ -3,13 +3,14 @@ TATAMU — PHP + Supabase + Vercel
 PENTING: Struktur visual landing page, CSS, gambar, font, dan JavaScript asal dari ZIP kamu dipertahankan. Yang berubah pada situs publik adalah file halaman .html menjadi .php dan konfigurasi Supabase. Folder admin tetap terpisah di /admin, memakai desain admin dari ZIP kamu.
 
 STRUKTUR
-- index.php, menu.php, blog.php: halaman website di root.
+- index.php, menu.php, blog.php, artikel.php: halaman website di root; artikel dibuka pada halaman tersendiri.
 - admin/: halaman admin beserta css/, js/, api/ dan aturan akses khusus admin.
 - api/supabase-config.php: konfigurasi publik bersama untuk website dan admin.
 - assets/: logo, gambar, ikon dan font yang dipakai bersama.
 - css/site.css dan js/site/: stylesheet dan JavaScript website publik.
 - config/: contoh konfigurasi lokal; secrets.php tidak boleh masuk GitHub.
 - includes/paths.php: pembentuk URL agar aset cocok di root Vercel maupun subfolder WAMP.
+- includes/blog-fallback-articles.php: artikel bawaan yang tersedia saat database belum berisi artikel terbit.
 - database/schema.sql: skema tabel, RLS, bucket dan policy Supabase.
 - Dockerfile.vercel + vercel.json: deployment PHP container di Vercel.
 - Upload foto artikel/menu memakai Supabase Storage; folder uploads lokal tidak diperlukan.

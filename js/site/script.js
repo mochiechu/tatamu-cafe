@@ -70,28 +70,3 @@ if (window.tatamuFetch) {
     updateStatus();
   });
 }
-
-// Blog (/blog.php): artikel dibuka di jendela baca. Tautan #post-... bisa dibagikan.
-// Pakai delegasi klik supaya artikel yang dimuat dari database (blog.js) juga bisa dibuka.
-const dialog = document.getElementById('post-dialog');
-if (dialog) {
-  const postBox = document.getElementById('post-content');
-  const openPost = (id, push = true) => {
-    const tpl = document.getElementById(id);
-    if (!tpl || !dialog.showModal) return;
-    postBox.replaceChildren(tpl.content.cloneNode(true));
-    dialog.scrollTop = 0;
-    if (!dialog.open) dialog.showModal();
-    if (push) history.replaceState(null, '', '#' + id);
-  };
-  window.tatamuOpenPost = openPost;
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-post]');
-    if (b) openPost(b.dataset.post);
-  });
-  dialog.querySelector('.post-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { if (location.hash.startsWith('#post-')) history.replaceState(null, '', location.pathname); });
-  if (location.hash.startsWith('#post-')) openPost(location.hash.slice(1), false);
-  window.addEventListener('hashchange', () => { if (location.hash.startsWith('#post-')) openPost(location.hash.slice(1), false); });
-}
