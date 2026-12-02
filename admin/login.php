@@ -1,15 +1,15 @@
-<?php require_once dirname(__DIR__) . '/includes/paths.php'; ?>
+<?php require_once __DIR__ . '/includes/paths.php'; ?>
 <!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <base href="<?= tatamu_url('admin/') ?>">
+  <base href="<?= tatamu_url('') ?>">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#2a1f1a">
   <title>Masuk Admin — Tatamu Cafe &amp; Gelato</title>
-  <link rel="icon" type="image/png" href="<?= tatamu_url('admin/assets/favicon.png') ?>">
-  <link rel="stylesheet" href="<?= tatamu_url('admin/css/admin.css') ?>">
+  <link rel="icon" type="image/png" href="<?= tatamu_url('assets/favicon.png') ?>">
+  <link rel="stylesheet" href="<?= tatamu_url('css/admin.css') ?>">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false">
@@ -18,7 +18,7 @@
   </svg>
   <main class="login">
     <div class="login-card">
-      <img src="<?= tatamu_url('admin/assets/logo-tatamu-horizontal-espresso.webp') ?>" alt="TATAMU" width="170" height="46">
+      <img src="<?= tatamu_url('assets/logo-tatamu-horizontal-espresso.webp') ?>" alt="TATAMU" width="170" height="46">
       <div>
         <h1>Masuk admin</h1>
         <p class="muted" style="margin-top:6px">Kelola menu, artikel blog, dan info Tatamu.</p>
@@ -30,12 +30,12 @@
         <p class="msg err" id="login-err" role="alert" hidden></p>
         <button class="btn" type="submit" id="login-btn">Masuk</button>
       </form>
-      <a class="muted small" href="../index.php">← Buka situs Tatamu</a>
+      <a class="muted small" id="site-home" href="../index.php">← Buka situs Tatamu</a>
       <a class="muted small" id="local-preview" href="index.php" hidden>Atau buka pratinjau lokal tanpa login</a>
     </div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
-  <script src="<?= tatamu_url('admin/js/login.js') ?>"></script>
+  <script src="<?= tatamu_url('js/login.js') ?>"></script>
 </body>
 </html>

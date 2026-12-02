@@ -85,7 +85,12 @@ function enforce_login_rate_limit(): void
 }
 
 $local = [];
-$localFile = dirname(__DIR__, 2) . '/config/secrets.php';
+$adminConfig = dirname(__DIR__) . '/config/secrets.php';
+$sharedConfig = dirname(__DIR__, 2) . '/config/secrets.php';
+$localFile = $adminConfig;
+if (!is_file($localFile) && is_file(dirname(__DIR__, 2) . '/includes/paths.php')) {
+    $localFile = $sharedConfig;
+}
 if (is_file($localFile)) {
     $loaded = require $localFile;
     if (is_array($loaded)) $local = $loaded;
@@ -99,7 +104,7 @@ if ($managerUsername === '') $managerUsername = strtolower(trim((string)(strstr(
 
 if (!$url || !$anonKey || !$serviceRoleKey || !filter_var($managerEmail, FILTER_VALIDATE_EMAIL)
     || preg_match('/YOUR-PROJECT|YOUR_SUPABASE|PLACEHOLDER/i', $url . ' ' . $anonKey . ' ' . $serviceRoleKey)) {
-    login_respond(503, ['error' => 'Login username belum dikonfigurasi. Isi konfigurasi Supabase server-side.']);
+    login_respond(503, ['error' => 'Login username belum dikonfigurasi. Isi admin/config/secrets.php atau environment variables Supabase.']);
 }
 if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
     header('Allow: POST');

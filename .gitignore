@@ -1,5 +1,8 @@
 /config/secrets.php
+/admin/config/secrets.php
 .env
+/admin/config/.env
+/admin/.vercel/
 /.vercel
 /vendor/
 /.DS_Store

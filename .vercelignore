@@ -1,5 +1,8 @@
 config/secrets.php
+admin/config/secrets.php
 config/.env
+admin/config/.env
 .env
 .git
+admin/.vercel
 README.txt

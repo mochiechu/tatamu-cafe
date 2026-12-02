@@ -119,7 +119,12 @@ function text_length(string $value): int
 }
 
 $local = [];
-$localFile = dirname(__DIR__, 2) . '/config/secrets.php';
+$adminConfig = dirname(__DIR__) . '/config/secrets.php';
+$sharedConfig = dirname(__DIR__, 2) . '/config/secrets.php';
+$localFile = $adminConfig;
+if (!is_file($localFile) && is_file(dirname(__DIR__, 2) . '/includes/paths.php')) {
+    $localFile = $sharedConfig;
+}
 if (is_file($localFile)) {
     $loaded = require $localFile;
     if (is_array($loaded)) $local = $loaded;
@@ -134,7 +139,7 @@ if (!valid_username($managerUsername)) $managerUsername = '';
 
 if (!$url || !$anonKey || !$serviceRoleKey || !filter_var($managerEmail, FILTER_VALIDATE_EMAIL)
     || preg_match('/YOUR-PROJECT|YOUR_SUPABASE|PLACEHOLDER/i', $url . ' ' . $anonKey . ' ' . $serviceRoleKey)) {
-    respond(503, ['error' => 'Pengelolaan akun belum dikonfigurasi. Isi service_role_key dan admin_manager_email di config/secrets.php.']);
+    respond(503, ['error' => 'Pengelolaan akun belum dikonfigurasi. Isi service_role_key dan admin_manager_email di admin/config/secrets.php atau environment variables Supabase.']);
 }
 
 $headers = function_exists('getallheaders') ? getallheaders() : [];

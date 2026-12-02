@@ -6,8 +6,10 @@ STRUKTUR ADMIN
 - js/: dashboard, login, editor
 - api/: login dan pengelolaan akun admin
 - assets/: favicon, logo, dan font yang diperlukan halaman admin agar asetnya ikut tersimpan bersama folder admin.
+- config/: contoh konfigurasi Supabase admin; secrets.php lokal tidak boleh di-commit.
+- includes/paths.php: pembentuk path admin untuk instalasi di root maupun subfolder.
 - .htaccess: pengaturan akses folder admin
-Konfigurasi Supabase dan helper artikel tetap memakai file bersama dari root project.
+- js/tatamu-data.js dan api/supabase-config.php: salinan dependency yang diperlukan agar folder ini bisa menjadi root project Vercel tersendiri.
 
 HALAMAN
 - Dashboard: /admin/
@@ -45,3 +47,12 @@ Kategori disimpan pada tabel settings yang sudah ada, jadi tidak perlu migrasi d
 HARGA HOT / ICE
 Menu punya dua kolom harga. "Harga / Hot" untuk harga biasa atau panas, "Harga Ice" untuk versi dingin.
 Keduanya terisi -> situs menampilkan "Hot Rp 15.000 · Ice Rp 18.000". Hanya Ice terisi -> "Ice Rp 24.000".
+
+DEPLOY ADMIN TERPISAH DI VERCEL
+1. Import repository atau folder admin sebagai project Vercel tersendiri.
+2. Jika memakai repository utama, atur Root Directory ke admin.
+3. File vercel.json, Dockerfile.vercel, dan docker-entrypoint.sh di folder ini menyiapkan PHP + Apache.
+4. Isi Environment Variables: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
+   ADMIN_MANAGER_EMAIL, dan SITE_URL. ADMIN_MANAGER_USERNAME bersifat opsional.
+5. Untuk lokal, salin config/secrets.example.php ke config/secrets.php. API admin membaca config
+   lokal terlebih dahulu dan hanya memakai config root sebagai fallback saat dijalankan dalam project utama.

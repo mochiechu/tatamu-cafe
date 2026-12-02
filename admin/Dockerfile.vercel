@@ -1,0 +1,34 @@
+FROM php:8.3-apache
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libcurl4-openssl-dev ca-certificates && \
+    docker-php-ext-install curl && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /var/www/html
+COPY . /var/www/html/
+RUN test -f /var/www/html/index.php && \
+    test -f /var/www/html/login.php && \
+    test -f /var/www/html/editor.php && \
+    test -f /var/www/html/css/admin.css && \
+    test -f /var/www/html/js/admin.js && \
+    test -f /var/www/html/js/login.js && \
+    test -f /var/www/html/js/editor.js && \
+    test -f /var/www/html/js/tatamu-data.js && \
+    test -f /var/www/html/api/admin-login.php && \
+    test -f /var/www/html/api/users-api.php && \
+    test -f /var/www/html/api/supabase-config.php && \
+    test -f /var/www/html/includes/paths.php && \
+    test -f /var/www/html/assets/favicon.png && \
+    test -f /var/www/html/assets/logo-tatamu-horizontal.webp && \
+    test -f /var/www/html/assets/fonts/hanken-grotesk-latin-wght-normal.woff2 && \
+    test -f /var/www/html/config/secrets.example.php && \
+    test -f /var/www/html/config/.htaccess && \
+    test -f /var/www/html/.htaccess && \
+    a2enmod rewrite headers && \
+    chown -R www-data:www-data /var/www/html
+
+COPY docker-entrypoint.sh /usr/local/bin/tatamu-entrypoint
+RUN chmod +x /usr/local/bin/tatamu-entrypoint
+EXPOSE 8080
+CMD ["/usr/local/bin/tatamu-entrypoint"]

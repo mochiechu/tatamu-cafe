@@ -17,6 +17,14 @@ RUN test -f /var/www/html/admin/index.php && \
     test -f /var/www/html/admin/js/editor.js && \
     test -f /var/www/html/admin/api/admin-login.php && \
     test -f /var/www/html/admin/api/users-api.php && \
+    test -f /var/www/html/admin/api/supabase-config.php && \
+    test -f /var/www/html/admin/includes/paths.php && \
+    test -f /var/www/html/admin/js/tatamu-data.js && \
+    test -f /var/www/html/admin/config/secrets.example.php && \
+    test -f /var/www/html/admin/assets/favicon.png && \
+    test -f /var/www/html/admin/Dockerfile.vercel && \
+    test -f /var/www/html/admin/vercel.json && \
+    test -f /var/www/html/admin/docker-entrypoint.sh && \
     a2enmod rewrite headers && \
     chown -R www-data:www-data /var/www/html
 

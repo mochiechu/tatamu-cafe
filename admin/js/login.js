@@ -3,8 +3,11 @@
   const $ = selector => document.querySelector(selector);
   const local = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
   const configured = !!(cfg.url && cfg.anonKey && !/YOUR-PROJECT|YOUR_SUPABASE|PLACEHOLDER/i.test(cfg.url + ' ' + cfg.anonKey));
+  const siteHome = $('#site-home');
   const message = $('#login-message');
   const button = $('#login-btn');
+
+  if (siteHome && cfg.siteUrl && /^https?:\/\//i.test(cfg.siteUrl)) siteHome.href = cfg.siteUrl;
 
   function showMessage(text) {
     message.textContent = text;
