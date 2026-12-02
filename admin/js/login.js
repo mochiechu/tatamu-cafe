@@ -47,7 +47,7 @@
     button.disabled = true;
     button.textContent = 'Masuk…';
     try {
-      const response = await fetch('admin-login.php', {
+      const response = await fetch('api/admin-login.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

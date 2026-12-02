@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#2a1f1a">
   <title>Masuk Admin — Tatamu Cafe &amp; Gelato</title>
   <link rel="icon" type="image/png" href="<?= tatamu_url('admin/assets/favicon.png') ?>">
-  <link rel="stylesheet" href="<?= tatamu_url('admin/admin.css') ?>">
+  <link rel="stylesheet" href="<?= tatamu_url('admin/css/admin.css') ?>">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false">
@@ -36,6 +36,6 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
-  <script src="<?= tatamu_url('admin/login.js') ?>"></script>
+  <script src="<?= tatamu_url('admin/js/login.js') ?>"></script>
 </body>
 </html>

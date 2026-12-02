@@ -233,7 +233,7 @@
     const { data, error } = await sb.auth.getSession();
     if (error) throw new Error(pesan(error));
     if (!data.session) throw new Error('Sesi login berakhir. Silakan masuk kembali.');
-    const response = await fetch('users-api.php' + (path || ''), {
+    const response = await fetch('api/users-api.php' + (path || ''), {
       method,
       headers: {
         Authorization: 'Bearer ' + data.session.access_token,

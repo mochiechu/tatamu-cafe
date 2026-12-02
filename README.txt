@@ -4,17 +4,16 @@ PENTING: Struktur visual landing page, CSS, gambar, font, dan JavaScript asal da
 
 STRUKTUR
 - index.php, menu.php, blog.php: halaman website di root.
-- admin/: halaman login, dashboard, editor, salinan aset bersama, CSS/JavaScript dan API khusus admin.
-- api/: konfigurasi Supabase bersama dan salinan endpoint admin berdasarkan kategori.
-- assets/: logo, gambar, ikon dan font yang dipakai bersama; salinan yang dibutuhkan admin ada di admin/assets/.
-- css/: stylesheet website dan salinan stylesheet admin.
-- js/site/ dan js/admin/: JavaScript website dan salinan JavaScript admin.
+- admin/: halaman admin beserta css/, js/, api/ dan aturan akses khusus admin.
+- api/supabase-config.php: konfigurasi publik bersama untuk website dan admin.
+- assets/: logo, gambar, ikon dan font yang dipakai bersama.
+- css/site.css dan js/site/: stylesheet dan JavaScript website publik.
 - config/: contoh konfigurasi lokal; secrets.php tidak boleh masuk GitHub.
 - includes/paths.php: pembentuk URL agar aset cocok di root Vercel maupun subfolder WAMP.
 - database/schema.sql: skema tabel, RLS, bucket dan policy Supabase.
 - Dockerfile.vercel + vercel.json: deployment PHP container di Vercel.
 - Upload foto artikel/menu memakai Supabase Storage; folder uploads lokal tidak diperlukan.
-- File admin tetap tersedia di admin/; salinan di css/, js/admin/, dan api/ mengikuti kategori proyek.
+- File khusus admin disimpan di subfolder kategori dalam admin/; file bersama tetap dipakai dari root project tanpa duplikasi.
 
 SUPABASE
 1. Buat project Supabase.

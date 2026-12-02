@@ -1,10 +1,13 @@
 TATAMU ADMIN PANEL
 
-File khusus admin berada langsung di folder ini agar susunannya tetap sederhana:
-- admin.css, admin.js, login.js, editor.js
-- tatamu-data.js, users-api.php, admin-login.php
-- assets/ berisi salinan logo, favicon, dan font yang digunakan admin.
-Salinan berdasarkan kategori proyek tersedia di css/admin.css, js/admin/, dan api/.
+STRUKTUR ADMIN
+- Halaman PHP: index.php, login.php, editor.php
+- css/: stylesheet admin
+- js/: dashboard, login, editor
+- api/: login dan pengelolaan akun admin
+- assets/: favicon, logo, dan font yang diperlukan halaman admin agar asetnya ikut tersimpan bersama folder admin.
+- .htaccess: pengaturan akses folder admin
+Konfigurasi Supabase dan helper artikel tetap memakai file bersama dari root project.
 
 HALAMAN
 - Dashboard: /admin/
