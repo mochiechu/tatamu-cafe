@@ -1,0 +1,199 @@
+<?php require_once dirname(__DIR__) . '/includes/paths.php'; ?>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="<?= tatamu_url('admin/') ?>">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#2a1f1a">
+  <title>Admin — Tatamu Cafe &amp; Gelato</title>
+  <link rel="icon" type="image/png" href="<?= tatamu_url('assets/favicon.png') ?>">
+  <link rel="stylesheet" href="<?= tatamu_url('admin/css/admin.css') ?>">
+</head>
+<body>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.8"/><path d="M6.2 6.2A17 17 0 0 0 2 12s3.5 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></symbol>
+  </svg>
+
+  <!-- ================= APLIKASI ================= -->
+  <div class="shell" id="view-app" hidden>
+    <aside class="side">
+      <div class="side-logo">
+        <img src="<?= tatamu_url('assets/logo-tatamu-horizontal.webp') ?>" alt="TATAMU" width="150" height="40">
+        <small>Admin panel</small>
+      </div>
+      <nav class="nav" aria-label="Menu admin">
+        <button type="button" data-nav="ringkasan"><svg class="ico"><use href="#i-home"/></svg>Ringkasan</button>
+        <button type="button" data-nav="menu"><svg class="ico"><use href="#i-utensils"/></svg>Menu</button>
+        <button type="button" data-nav="blog"><svg class="ico"><use href="#i-file"/></svg>Blog</button>
+        <button type="button" data-nav="pengaturan"><svg class="ico"><use href="#i-settings"/></svg>Pengaturan</button>
+        <button type="button" data-nav="pengguna"><svg class="ico"><use href="#i-user"/></svg>Akun admin</button>
+      </nav>
+      <div class="side-foot">
+        <p class="side-user" id="user-email"></p>
+        <a href="#" data-site target="_blank" rel="noopener"><svg class="ico"><use href="#i-ext"/></svg><span class="lbl">Lihat situs</span></a>
+        <button type="button" id="btn-logout"><svg class="ico"><use href="#i-out"/></svg><span class="lbl">Keluar</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <p class="msg warn preview-banner" id="preview-banner" hidden>Pratinjau WAMP: artikel tersimpan di browser ini saja, tidak dikirim ke database.</p>
+
+      <!-- Ringkasan -->
+      <section id="p-ringkasan" hidden>
+        <div class="page-head"><div><h1>Ringkasan</h1><p>Selamat datang kembali. Ini kondisi situs Tatamu sekarang.</p></div></div>
+        <div class="stats" id="stats"></div>
+        <div class="card quick">
+          <h2>Cara cepat</h2>
+          <ol>
+            <li><b>Menu</b>: tambah menu baru, isi harga, unggah foto. Matikan tombol hijau kalau menu sedang habis.</li>
+            <li><b>Blog</b>: tulis artikel, simpan sebagai draf dulu, terbitkan kalau sudah siap.</li>
+            <li><b>Pengaturan</b>: ganti nomor WhatsApp dan jam buka tanpa menyentuh kode.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Menu -->
+      <section id="p-menu" hidden>
+        <div class="page-head">
+          <div><h1>Menu</h1><p>Yang aktif tampil di halaman Menu situs.</p></div>
+          <div class="actions">
+            <button class="btn ghost" type="button" id="btn-category-new">Tambah kategori</button>
+            <button class="btn ghost" type="button" id="btn-seed" hidden>Impor menu bawaan</button>
+            <button class="btn" type="button" id="btn-menu-new"><svg class="ico"><use href="#i-plus"/></svg>Tambah menu</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="field"><span>Cari</span><input type="search" id="menu-q" placeholder="Nama menu"></label>
+          <label class="field sel"><span>Kategori</span><select id="menu-cat"></select></label>
+        </div>
+        <div id="menu-list"></div>
+      </section>
+
+      <!-- Blog -->
+      <section id="p-blog" hidden>
+        <div class="page-head">
+          <div><h1>Blog</h1><p>Artikel yang terbit menggantikan artikel bawaan di halaman Blog.</p></div>
+          <div class="actions"><a class="btn" id="btn-post-new" href="editor.php"><svg class="ico"><use href="#i-plus"/></svg>Tulis artikel</a></div>
+        </div>
+        <div id="post-list"></div>
+      </section>
+
+      <!-- Pengaturan -->
+      <section id="p-pengaturan" hidden>
+        <div class="page-head"><div><h1>Pengaturan</h1><p>Info umum yang dipakai di seluruh situs.</p></div></div>
+        <div class="stack">
+          <form class="card form-narrow" id="form-settings">
+            <h2>Info kafe</h2>
+            <label class="field"><span>Nomor WhatsApp</span><input type="text" id="set-wa" inputmode="numeric" placeholder="6282137505030"><small>Format internasional, tanpa + dan spasi. Dipakai semua tombol WhatsApp.</small></label>
+            <div class="grid2">
+              <label class="field"><span>Jam buka</span><input type="number" id="set-buka" min="0" max="23" step="1"></label>
+              <label class="field"><span>Jam tutup</span><input type="number" id="set-tutup" min="1" max="24" step="1"></label>
+            </div>
+            <small class="muted">Jam dalam WIB, format 24 jam (mis. 10 dan 23). Dipakai untuk status "Buka sekarang" di beranda.</small>
+            <div><button class="btn" type="submit">Simpan pengaturan</button></div>
+          </form>
+          <form class="card form-narrow" id="form-pass" autocomplete="off">
+            <h2>Ganti password</h2>
+            <div class="field"><label class="field-label" for="pass-new">Password baru</label><div class="password-control"><input type="password" id="pass-new" autocomplete="new-password" minlength="8"><button class="password-toggle" type="button" data-password-toggle aria-label="Tampilkan sandi" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div><small>Minimal 8 karakter.</small></div>
+            <div><button class="btn ghost" type="submit">Ganti password</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="p-pengguna" hidden>
+        <div class="page-head">
+          <div><h1>Akun admin</h1><p>Tambah akun dengan username dan sandi, ubah username/nama/sandi, atau hapus akun.</p></div>
+        </div>
+        <p class="msg warn user-admin-message" id="users-message" hidden></p>
+        <form class="card form-narrow user-create-form" id="form-user-create" novalidate>
+          <h2>Tambah akun admin</h2>
+          <label class="field"><span>Username</span><input type="text" id="user-new-username" autocomplete="off" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,29}"><small>3–30 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.</small></label>
+          <label class="field"><span>Nama tampil</span><input type="text" id="user-new-name" autocomplete="off" required maxlength="100"></label>
+          <div class="field"><label class="field-label" for="user-new-password">Password awal</label><div class="password-control"><input type="password" id="user-new-password" autocomplete="new-password" required minlength="8"><button class="password-toggle" type="button" data-password-toggle aria-label="Tampilkan sandi" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div><small>Minimal 8 karakter. Admin bisa menggantinya nanti.</small></div>
+          <p class="msg err" id="user-create-error" role="alert" hidden></p>
+          <div><button class="btn" type="submit" id="user-create-submit">Tambah akun</button></div>
+        </form>
+        <div class="user-list-wrap">
+          <h2>Daftar akun</h2>
+          <div id="users-list" class="rows"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= DIALOG MENU ================= -->
+  <dialog id="dlg-menu" aria-labelledby="dlg-menu-title">
+    <form class="dlg" id="form-menu" novalidate>
+      <div class="dlg-head"><h2 id="dlg-menu-title">Tambah menu</h2><button class="icon-btn" type="button" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button></div>
+      <div class="grid2">
+        <label class="field"><span>Nama menu</span><input type="text" id="m-nama" required maxlength="80"></label>
+        <label class="field"><span>Kategori</span><input type="text" id="m-kategori" list="kat-list" required maxlength="40" placeholder="Minuman"><datalist id="kat-list"></datalist></label>
+      </div>
+      <label class="field"><span>Deskripsi singkat</span><input type="text" id="m-desk" maxlength="140" placeholder="Boleh dikosongkan"></label>
+      <div class="grid2">
+        <div class="grid2" style="grid-column:1/-1"><label class="field"><span>Harga / Hot (Rp)</span><input type="number" id="m-harga" min="0" step="500" value="0"><small>Harga biasa, atau harga panas kalau menu punya 2 pilihan.</small></label><label class="field"><span>Harga Ice (Rp)</span><input type="number" id="m-ice" min="0" step="500" value="0"><small>Isi hanya kalau ada versi dingin. 0 = tidak ada.</small></label></div>
+        <label class="field"><span>Label kecil</span><input type="text" id="m-tag" list="tag-list" maxlength="20" placeholder="Favorit, Baru, ..."><datalist id="tag-list"><option value="Favorit"><option value="Baru"><option value="Terlaris"><option value="Musiman"></datalist></label>
+      </div>
+      <div class="field"><span>Foto</span>
+        <div class="photo-field">
+          <div class="photo-prev" id="m-prev">Belum ada foto</div>
+          <div class="photo-ctl">
+            <label class="btn ghost sm file-btn"><svg class="ico"><use href="#i-image"/></svg>Unggah foto<input type="file" id="m-file" accept="image/*"></label>
+            <button class="btn danger sm" type="button" id="m-foto-hapus" hidden>Hapus foto</button>
+            <small id="m-up">Otomatis dikecilkan agar situs tetap cepat.</small>
+          </div>
+        </div>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Urutan tampil</span><input type="number" id="m-urutan" step="1"><small>Angka kecil tampil lebih dulu. Urutan kategori mengikuti menu pertamanya.</small></label>
+        <label class="check" style="align-self:center"><input type="checkbox" id="m-tersedia" checked>Tersedia (tampil di situs)</label>
+      </div>
+      <p class="msg err" id="m-err" role="alert" hidden></p>
+      <div class="dlg-foot"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit" id="m-save">Simpan</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-category" aria-labelledby="dlg-category-title">
+    <form class="dlg" id="form-category" novalidate>
+      <div class="dlg-head"><h2 id="dlg-category-title">Tambah kategori menu</h2><button class="icon-btn" type="button" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button></div>
+      <label class="field"><span>Nama kategori</span><input type="text" id="category-name" required maxlength="40" placeholder="Contoh: Minuman"></label>
+      <p class="msg err" id="category-error" role="alert" hidden></p>
+      <div class="dlg-foot"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit" id="category-save">Tambah kategori</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-user" aria-labelledby="dlg-user-title">
+    <form class="dlg" id="form-user-edit" novalidate>
+      <div class="dlg-head"><h2 id="dlg-user-title">Edit akun admin</h2><button class="icon-btn" type="button" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button></div>
+      <label class="field"><span>Username</span><input type="text" id="user-edit-username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,29}"></label>
+      <label class="field"><span>Nama tampil</span><input type="text" id="user-edit-name" required maxlength="100"></label>
+      <div class="field"><label class="field-label" for="user-edit-password">Password baru (opsional)</label><div class="password-control"><input type="password" id="user-edit-password" autocomplete="new-password" minlength="8"><button class="password-toggle" type="button" data-password-toggle aria-label="Tampilkan sandi" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div><small>Kosongkan jika password tidak ingin diubah. Minimal 8 karakter jika diisi.</small></div>
+      <p class="msg err" id="user-edit-error" role="alert" hidden></p>
+      <div class="dlg-foot"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit" id="user-edit-submit">Simpan perubahan</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
+  <script src="<?= tatamu_url('js/site/tatamu-data.js') ?>"></script>
+  <script src="<?= tatamu_url('admin/js/admin.js') ?>"></script>
+</body>
+</html>

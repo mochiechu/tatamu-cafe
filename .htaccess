@@ -1,0 +1,11 @@
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^admin/?$ admin/index.php [L]
+  RewriteRule ^menu/?$ menu.php [L]
+  RewriteRule ^blog/?$ blog.php [L]
+</IfModule>
+<FilesMatch "^(\.env|secrets\.php)$">
+  Require all denied
+</FilesMatch>

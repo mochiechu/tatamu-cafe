@@ -1,0 +1,48 @@
+TATAMU — PHP + Supabase + Vercel
+
+PENTING: Struktur visual landing page, CSS, gambar, font, dan JavaScript asal dari ZIP kamu dipertahankan. Yang berubah pada situs publik adalah file halaman .html menjadi .php dan konfigurasi Supabase. Folder admin tetap terpisah di /admin, memakai desain admin dari ZIP kamu.
+
+STRUKTUR
+- index.php, menu.php, blog.php: halaman website di root.
+- admin/: halaman login, dashboard, editor, CSS/JavaScript dan API khusus admin.
+- admin/css/, admin/js/, admin/api/: aset dan endpoint yang tetap berada di folder admin.
+- api/supabase-config.php: konfigurasi publik bersama untuk website dan admin.
+- assets/: logo, gambar, ikon dan font yang dipakai bersama.
+- css/site.css dan js/site/: stylesheet dan JavaScript website publik.
+- config/: contoh konfigurasi lokal; secrets.php tidak boleh masuk GitHub.
+- includes/paths.php: pembentuk URL agar aset cocok di root Vercel maupun subfolder WAMP.
+- database/schema.sql: skema tabel, RLS, bucket dan policy Supabase.
+- Dockerfile.vercel + vercel.json: deployment PHP container di Vercel.
+- Upload foto artikel/menu memakai Supabase Storage; folder uploads lokal tidak diperlukan.
+
+SUPABASE
+1. Buat project Supabase.
+2. SQL Editor → New query → jalankan seluruh database/schema.sql.
+3. Authentication → Users → Add user. Buat akun admin sendiri.
+4. Matikan public sign-up jika admin hanya dibuat manual.
+5. Ikuti petunjuk role/RLS di bagian akhir database/schema.sql.
+6. Jangan gunakan service_role key di browser. Konfigurasi ini menggunakan publishable/anon key yang dilindungi RLS.
+
+LOCAL
+1. Copy config/secrets.example.php menjadi config/secrets.php. Nilai environment template tersedia di config/.env.example.
+2. Isi URL Supabase, publishable/anon key, dan site URL.
+3. Pastikan PHP 8.2+ dengan ekstensi cURL aktif.
+4. Jalankan: php -S localhost:8000 router.php
+5. Website: http://localhost:8000/
+   Admin: http://localhost:8000/admin/
+
+VERCEL
+1. Push seluruh project ke GitHub.
+2. Import repository di Vercel.
+3. Environment Variables:
+   SUPABASE_URL = Project URL
+   SUPABASE_ANON_KEY = publishable/anon key
+   SITE_URL = URL website setelah deploy
+4. Deploy. Dockerfile.vercel menjalankan Apache + PHP pada PORT dari Vercel.
+5. Admin berada di /admin/ dan website tetap di /.
+
+CATATAN
+- Data menu/admin menggunakan schema Supabase yang disertakan.
+- Logo, font, gambar, CSS, dan susunan halaman asli dipertahankan.
+- Isi menu, alamat, jam buka, tautan, serta konfigurasi Supabase perlu diperiksa sebelum publik.
+- Folder admin terpisah dari file website, tetapi tetap satu project dan memakai Supabase yang sama.
