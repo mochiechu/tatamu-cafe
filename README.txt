@@ -18,8 +18,6 @@ STRUKTUR
 SUPABASE
 1. Buat project Supabase.
 2. SQL Editor → New query → jalankan seluruh database/schema.sql.
-   Jika tabel menu masih kosong, schema.sql mengisi 105 menu bawaan yang sama dengan admin
-   dan menyimpan 12 kategori awal. Data yang sudah ada tidak ditimpa.
 3. Authentication → Users → Add user. Buat akun admin sendiri.
 4. Matikan public sign-up jika admin hanya dibuat manual.
 5. Ikuti petunjuk role/RLS di bagian akhir database/schema.sql.

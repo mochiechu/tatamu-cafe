@@ -132,7 +132,23 @@
 
   let sb = null;
   let menu = [], posts = [], settings = {}, menuCategories = [];
+  let menuUsesFallback = false;
   let currentUserId = '', adminUsers = [], editingUserId = '';
+
+  function menuBawaan() {
+    return MENU_BAWAAN.map((item, index) => ({
+      id: -(index + 1),
+      kategori: item[0],
+      nama: item[1],
+      deskripsi: item[2],
+      tag: item[3],
+      harga: item[4],
+      harga_ice: item[5],
+      foto: '',
+      tersedia: true,
+      urutan: (index + 1) * 10,
+    }));
+  }
 
   // ── Util ───────────────────────────────────────────────
   let toastT;
@@ -309,18 +325,8 @@
   // ── Muat data ──────────────────────────────────────────
   async function muatSemua() {
     if (preview) {
-      menu = MENU_BAWAAN.map((item, index) => ({
-        id: -(index + 1),
-        kategori: item[0],
-        nama: item[1],
-        deskripsi: item[2],
-        tag: item[3],
-        harga: item[4],
-        harga_ice: item[5],
-        foto: '',
-        tersedia: true,
-        urutan: (index + 1) * 10,
-      }));
+      menuUsesFallback = true;
+      menu = menuBawaan();
       posts = bacaPostsPratinjau(); settings = {};
       menuCategories = [...new Set(menu.map(item => item.kategori))];
       gambarRingkasan(); gambarMenu(); gambarPosts(); isiPengaturan();
@@ -333,7 +339,9 @@
     ]);
     const gagal = m.error || p.error || s.error;
     if (gagal) toast('Gagal memuat data: ' + pesan(gagal) + ' (sudah menjalankan schema.sql?)', true);
-    menu = m.data || []; posts = p.data || [];
+    menuUsesFallback = !m.error && Array.isArray(m.data) && m.data.length === 0;
+    menu = menuUsesFallback ? menuBawaan() : (m.data || []);
+    posts = p.data || [];
     settings = Object.fromEntries((s.data || []).map(r => [r.key, r.value]));
     let savedCategories = [];
     if (settings.menu_categories) {
@@ -371,7 +379,10 @@
     const pilih = selCat.value || 'Semua';
     selCat.innerHTML = ['Semua', ...cats].map(c => `<option${c === pilih ? ' selected' : ''}>${esc(c)}</option>`).join('');
     $('#kat-list').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
-    $('#btn-seed').hidden = menu.length > 0;
+    const readOnlyMenu = preview || menuUsesFallback;
+    $('#btn-seed').hidden = !menuUsesFallback;
+    $('#btn-seed').disabled = preview;
+    $('#btn-menu-new').disabled = readOnlyMenu;
 
     const tampil = menu.filter(m => (selCat.value === 'Semua' || m.kategori === selCat.value) && (!q || (m.nama + ' ' + m.deskripsi).toLowerCase().includes(q)));
     if (!menu.length) {
@@ -381,7 +392,10 @@
     if (!tampil.length) { $('#menu-list').innerHTML = `<div class="card empty"><p>Tidak ada menu yang cocok.</p></div>`; return; }
 
     const urut = [...new Set(menu.map(m => m.kategori))].filter(c => tampil.some(m => m.kategori === c));
-    $('#menu-list').innerHTML = urut.map(c => {
+    const note = menuUsesFallback
+      ? `<p class="msg warn">${preview ? 'Pratinjau daftar menu bawaan situs; data belum disimpan.' : 'Daftar ini adalah menu bawaan situs. Impor ke Supabase untuk mengelola menu dari admin.'}</p>`
+      : '';
+    $('#menu-list').innerHTML = note + urut.map(c => {
       const warna = PH[cats.indexOf(c) % 3];
       const items = tampil.filter(m => m.kategori === c);
       return `<div class="group"><div class="group-head"><h2>${esc(c)}</h2><span class="count">${items.length} menu</span></div><div class="rows">${items.map(m => `
@@ -390,9 +404,9 @@
           <div class="row-main"><h3>${esc(m.nama)}${m.tag ? ` <span class="pill">${esc(m.tag)}</span>` : ''}${m.tersedia ? '' : ' <span class="pill draft">Disembunyikan</span>'}</h3>${m.deskripsi ? `<p>${esc(m.deskripsi)}</p>` : ''}</div>
           <span class="price${hargaTeks(m) ? '' : ' is-empty'}">${hargaTeks(m) || 'Rp —'}</span>
           <div class="row-act">
-            <label class="switch" title="Tersedia"><input type="checkbox" data-act="toggle"${m.tersedia ? ' checked' : ''}${preview ? ' disabled' : ''} aria-label="Tersedia: ${esc(m.nama)}"><i></i></label>
-            <button class="icon-btn" type="button" data-act="edit" aria-label="Ubah ${esc(m.nama)}"${preview ? ' disabled' : ''}><svg class="ico"><use href="#i-edit"/></svg></button>
-            <button class="icon-btn danger" type="button" data-act="hapus" aria-label="Hapus ${esc(m.nama)}"${preview ? ' disabled' : ''}><svg class="ico"><use href="#i-trash"/></svg></button>
+            <label class="switch" title="Tersedia"><input type="checkbox" data-act="toggle"${m.tersedia ? ' checked' : ''}${readOnlyMenu ? ' disabled' : ''} aria-label="Tersedia: ${esc(m.nama)}"><i></i></label>
+            <button class="icon-btn" type="button" data-act="edit" aria-label="Ubah ${esc(m.nama)}"${readOnlyMenu ? ' disabled' : ''}><svg class="ico"><use href="#i-edit"/></svg></button>
+            <button class="icon-btn danger" type="button" data-act="hapus" aria-label="Hapus ${esc(m.nama)}"${readOnlyMenu ? ' disabled' : ''}><svg class="ico"><use href="#i-trash"/></svg></button>
           </div>
         </div>`).join('')}</div></div>`;
     }).join('');
@@ -479,6 +493,7 @@
   });
 
   $('#menu-list').addEventListener('click', async e => {
+    if (preview || menuUsesFallback) return;
     const row = e.target.closest('.row'); if (!row) return;
     const item = menu.find(m => m.id === Number(row.dataset.id)); if (!item) return;
     const act = e.target.closest('[data-act]')?.dataset.act;
@@ -490,6 +505,7 @@
     }
   });
   $('#menu-list').addEventListener('change', async e => {
+    if (preview || menuUsesFallback) return;
     if (e.target.dataset.act !== 'toggle') return;
     const row = e.target.closest('.row'); const id = Number(row.dataset.id);
     const { error } = await sb.from('menu_items').update({ tersedia: e.target.checked }).eq('id', id);
@@ -498,11 +514,20 @@
   });
 
   $('#btn-seed').addEventListener('click', async () => {
+    if (preview || !menuUsesFallback) return;
     if (!confirm('Impor ' + MENU_BAWAAN.length + ' menu Tatamu lengkap beserta harganya?')) return;
     const rows = MENU_BAWAAN.map((m, i) => ({ kategori: m[0], nama: m[1], deskripsi: m[2], tag: m[3], harga: m[4], harga_ice: m[5], foto: '', tersedia: true, urutan: (i + 1) * 10 }));
-    const { error } = await sb.from('menu_items').insert(rows);
-    if (error) return toast(pesan(error), true);
-    toast('Menu bawaan diimpor.'); muatSemua();
+    const button = $('#btn-seed');
+    button.disabled = true;
+    try {
+      const { error } = await sb.from('menu_items').insert(rows);
+      if (error) return toast(pesan(error), true);
+      toast('Menu bawaan diimpor.'); await muatSemua();
+    } catch (error) {
+      toast(pesan(error), true);
+    } finally {
+      button.disabled = preview || !menuUsesFallback;
+    }
   });
 
   // ── Blog ───────────────────────────────────────────────

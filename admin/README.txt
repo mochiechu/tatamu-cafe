@@ -25,8 +25,6 @@ SETUP SUPABASE
 1. Buat project di supabase.com.
 2. Dari repository utama TATAMU (bukan folder admin yang berdiri sendiri), jalankan
    database/schema.sql lewat SQL Editor.
-   Jika tabel menu masih kosong, SQL tersebut mengisi menu dan kategori bawaan yang sama dengan
-   menu publik/admin. Menu yang sudah ada tidak diubah.
 3. Authentication -> Users -> Add user untuk membuat akun admin. Matikan pendaftaran umum
    di Authentication -> Sign In / Providers.
 4. Salin config/secrets.example.php menjadi config/secrets.php, lalu isi url, anon_key, site_url,
@@ -41,6 +39,10 @@ SETUP SUPABASE
    Akun baru memakai alamat internal yang tidak menerima email; password akun diatur ulang oleh
    pengelola melalui menu ini. Akun lama yang belum punya username dapat masuk memakai bagian
    sebelum @ pada email sampai username-nya diperbarui di menu Akun admin.
+
+Menu yang ditambah atau diedit dari admin disimpan ke tabel Supabase `menu_items`, yang juga
+dibaca situs publik. Jika tabel menu masih kosong, admin menampilkan daftar bawaan situs; tekan
+"Impor menu publik" sekali agar daftar itu tersimpan, lalu kelola menu secara manual dari admin.
 
 Editor artikel memiliki pilihan font dan ukuran, warna teks/sorotan, tebal/miring/garis bawah/coret,
 judul, perataan, daftar, tautan, foto sampul, pratinjau, draf, dan terbitkan.

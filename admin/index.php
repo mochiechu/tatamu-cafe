@@ -74,7 +74,7 @@
           <div><h1>Menu</h1><p>Yang aktif tampil di halaman Menu situs.</p></div>
           <div class="actions">
             <button class="btn ghost" type="button" id="btn-category-new">Tambah kategori</button>
-            <button class="btn ghost" type="button" id="btn-seed" hidden>Impor menu bawaan</button>
+            <button class="btn ghost" type="button" id="btn-seed" hidden>Impor menu publik</button>
             <button class="btn" type="button" id="btn-menu-new"><svg class="ico"><use href="#i-plus"/></svg>Tambah menu</button>
           </div>
         </div>
