@@ -53,8 +53,7 @@
     <footer class="footer">
       <div class="footer-brand">
         <a href="<?= tatamu_url('index.php') ?>" aria-label="TATAMU, ke beranda"><img src="<?= tatamu_url('assets/logo-tatamu-horizontal-espresso.webp') ?>" alt="TATAMU" width="170" height="46"></a>
-        <p>Tatamu Cafe &amp; Gelato. Hangout space di Purworejo. Buka setiap hari 10.00–23.00.</p>
-        <p class="footer-address">Jl. Kemuning, Kepatihan, Kec. Purworejo, Kab. Purworejo, Jawa Tengah 54151</p>
+        <p>Tatamu Cafe &amp; Gelato · Jl. Kemuning, Kepatihan, Purworejo.</p>
       </div>
       <div class="footer-cols">
         <div><h4>Jelajahi</h4><ul><li><a href="<?= tatamu_url('index.php') ?>">Beranda</a></li><li><a href="<?= tatamu_url('menu.php') ?>">Menu</a></li><li><a href="<?= tatamu_url('blog.php') ?>">Blog</a></li></ul></div>
