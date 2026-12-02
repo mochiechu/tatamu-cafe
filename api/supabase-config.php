@@ -4,6 +4,10 @@ header('Content-Type: application/javascript; charset=utf-8');
 header('Cache-Control: no-store');
 $local = [];
 $localFile = dirname(__DIR__) . '/config/secrets.php';
+if (!is_file($localFile)) {
+    $adminFile = dirname(__DIR__) . '/admin/config/secrets.php';
+    if (is_file($adminFile)) $localFile = $adminFile;
+}
 if (is_file($localFile)) {
     $loaded = require $localFile;
     if (is_array($loaded)) $local = $loaded;

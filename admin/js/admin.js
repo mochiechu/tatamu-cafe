@@ -309,7 +309,20 @@
   // ── Muat data ──────────────────────────────────────────
   async function muatSemua() {
     if (preview) {
-      menu = []; posts = bacaPostsPratinjau(); settings = {}; menuCategories = [];
+      menu = MENU_BAWAAN.map((item, index) => ({
+        id: -(index + 1),
+        kategori: item[0],
+        nama: item[1],
+        deskripsi: item[2],
+        tag: item[3],
+        harga: item[4],
+        harga_ice: item[5],
+        foto: '',
+        tersedia: true,
+        urutan: (index + 1) * 10,
+      }));
+      posts = bacaPostsPratinjau(); settings = {};
+      menuCategories = [...new Set(menu.map(item => item.kategori))];
       gambarRingkasan(); gambarMenu(); gambarPosts(); isiPengaturan();
       return;
     }
@@ -377,9 +390,9 @@
           <div class="row-main"><h3>${esc(m.nama)}${m.tag ? ` <span class="pill">${esc(m.tag)}</span>` : ''}${m.tersedia ? '' : ' <span class="pill draft">Disembunyikan</span>'}</h3>${m.deskripsi ? `<p>${esc(m.deskripsi)}</p>` : ''}</div>
           <span class="price${hargaTeks(m) ? '' : ' is-empty'}">${hargaTeks(m) || 'Rp —'}</span>
           <div class="row-act">
-            <label class="switch" title="Tersedia"><input type="checkbox" data-act="toggle"${m.tersedia ? ' checked' : ''} aria-label="Tersedia: ${esc(m.nama)}"><i></i></label>
-            <button class="icon-btn" type="button" data-act="edit" aria-label="Ubah ${esc(m.nama)}"><svg class="ico"><use href="#i-edit"/></svg></button>
-            <button class="icon-btn danger" type="button" data-act="hapus" aria-label="Hapus ${esc(m.nama)}"><svg class="ico"><use href="#i-trash"/></svg></button>
+            <label class="switch" title="Tersedia"><input type="checkbox" data-act="toggle"${m.tersedia ? ' checked' : ''}${preview ? ' disabled' : ''} aria-label="Tersedia: ${esc(m.nama)}"><i></i></label>
+            <button class="icon-btn" type="button" data-act="edit" aria-label="Ubah ${esc(m.nama)}"${preview ? ' disabled' : ''}><svg class="ico"><use href="#i-edit"/></svg></button>
+            <button class="icon-btn danger" type="button" data-act="hapus" aria-label="Hapus ${esc(m.nama)}"${preview ? ' disabled' : ''}><svg class="ico"><use href="#i-trash"/></svg></button>
           </div>
         </div>`).join('')}</div></div>`;
     }).join('');

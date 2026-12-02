@@ -23,7 +23,10 @@ disimpan hanya di browser ini; menu dan pengaturan tetap hanya-lihat.
 
 SETUP SUPABASE
 1. Buat project di supabase.com.
-2. Jalankan database/schema.sql lewat SQL Editor.
+2. Dari repository utama TATAMU (bukan folder admin yang berdiri sendiri), jalankan
+   database/schema.sql lewat SQL Editor.
+   Jika tabel menu masih kosong, SQL tersebut mengisi menu dan kategori bawaan yang sama dengan
+   menu publik/admin. Menu yang sudah ada tidak diubah.
 3. Authentication -> Users -> Add user untuk membuat akun admin. Matikan pendaftaran umum
    di Authentication -> Sign In / Providers.
 4. Salin config/secrets.example.php menjadi config/secrets.php, lalu isi url, anon_key, site_url,
