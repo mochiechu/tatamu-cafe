@@ -37,6 +37,12 @@ create table if not exists public.settings (
   value text not null
 );
 
+-- Hak SQL diperlukan selain policy RLS, termasuk untuk project yang tabelnya dibuat manual.
+grant usage on schema public to anon, authenticated;
+grant select on table public.menu_items, public.posts, public.settings to anon, authenticated;
+grant insert, update, delete on table public.menu_items, public.posts, public.settings to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 -- ── Keamanan (RLS) ───────────────────────────────────────
 -- Pengunjung situs (anon) hanya boleh MEMBACA yang tampil publik.
 -- Hanya akun yang sudah login (admin) boleh menambah / mengubah / menghapus.
