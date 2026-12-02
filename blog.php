@@ -8,7 +8,7 @@
   <meta name="description" content="Cerita, tips, dan info seputar Tatamu Cafe &amp; Gelato Purworejo: menu, gelato, dan suasana tempat kerja.">
   <title>Blog — Tatamu Cafe &amp; Gelato</title>
   <link rel="icon" type="image/png" href="<?= tatamu_url('assets/favicon.png') ?>">
-  <link rel="stylesheet" href="<?= tatamu_url('css/site.css') ?>">
+  <link rel="stylesheet" href="<?= tatamu_url('css/site.css') ?>?v=<?= (int)filemtime(__DIR__ . '/css/site.css') ?>">
 </head>
 <body>
 
@@ -62,6 +62,10 @@
 
       <!-- Tambah artikel: salin satu <button class="card post-card"> dan satu <template>, ganti isinya. -->
       <section class="block-sm inset" id="daftar">
+      <div class="blog-filter-bar">
+        <label class="blog-filter-field"><span>Kategori artikel</span><select id="blog-category-filter"><option value="">Semua kategori</option></select></label>
+        <p id="blog-filter-status" aria-live="polite"></p>
+      </div>
       <div class="cards">
         <button class="card post-card" type="button" data-post="post-wfc">
           <div class="card-photo ph-pistachio">
@@ -102,6 +106,7 @@
           </div>
         </button>
       </div>
+      <p class="blog-empty" id="blog-empty" hidden>Tidak ada artikel dalam kategori ini.</p>
 
       <template id="post-wfc">
         <article class="post">
@@ -195,6 +200,6 @@
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
   <script src="<?= tatamu_url('js/site/tatamu-data.js') ?>"></script>
   <script src="<?= tatamu_url('js/site/script.js') ?>"></script>
-  <script src="<?= tatamu_url('js/site/blog.js') ?>"></script>
+  <script src="<?= tatamu_url('js/site/blog.js') ?>?v=<?= (int)filemtime(__DIR__ . '/js/site/blog.js') ?>"></script>
 </body>
 </html>

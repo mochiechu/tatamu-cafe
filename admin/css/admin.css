@@ -90,6 +90,7 @@ h3 { font: 400 1.15rem/1.25 var(--serif); }
 .msg { padding: 10px 14px; border-radius: var(--r-md); font-size: .9rem; }
 .msg.err { background: rgba(180, 67, 47, .1); color: var(--danger); }
 .msg.warn { background: #f6efd9; color: #6b5420; }
+.msg.success { background: rgba(79, 107, 42, .12); color: var(--ok); }
 .preview-banner { margin-bottom: 20px; }
 
 /* ---------- Login ---------- */
@@ -97,6 +98,10 @@ h3 { font: 400 1.15rem/1.25 var(--serif); }
 .login-card { width: min(440px, 100%); background: #fff; border-radius: var(--r-xl); padding: clamp(28px, 5vw, 44px); box-shadow: 0 1px 2px rgba(42, 31, 26, .06), 0 30px 60px -30px rgba(42, 31, 26, .25); display: grid; gap: 20px; }
 .login-card img { width: 170px; }
 .login-card form { display: grid; gap: 16px; }
+.login-extra-toggle { justify-self: start; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.login-extra-toggle:hover { color: var(--ink); }
+#form-password-change { padding-top: 18px; border-top: 1px solid var(--line); }
+#form-password-change h2 { font-size: 1.3rem; }
 
 /* ---------- Layout ---------- */
 .shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
@@ -132,6 +137,11 @@ h3 { font: 400 1.15rem/1.25 var(--serif); }
 .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
 .toolbar .field { flex: 1 1 200px; }
 .toolbar .field.sel { flex: 0 0 200px; }
+.blog-toolbar { align-items: flex-end; gap: 12px; }
+.blog-toolbar .field.post-limit { flex: 0 0 150px; }
+.blog-toolbar .field.post-offset { flex: 0 0 110px; }
+.post-pagination { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.post-pagination span { min-width: 120px; color: var(--muted); font-size: .85rem; text-align: center; }
 
 /* ---------- Daftar menu ---------- */
 .group { margin-bottom: 28px; }
@@ -201,13 +211,20 @@ dialog::backdrop { background: rgba(42, 31, 26, .6); -webkit-backdrop-filter: bl
 .editor-actions button { min-width: 150px; }
 .editor-page .preview-banner { margin-bottom: 20px; }
 .user-admin-message { margin-bottom: 18px; }
-.user-create-form { max-width: 620px; }
-.user-list-wrap { display: grid; gap: 14px; margin-top: 28px; }
+.user-admin-layout { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); align-items: start; gap: 24px; }
+.user-create-form { display: grid; gap: 16px; }
+.user-list-wrap { display: grid; gap: 14px; min-width: 0; }
 .user-list-wrap > h2 { margin-bottom: 2px; }
+.user-row { grid-template-columns: 56px minmax(0, 1fr) minmax(104px, auto) auto; gap: 12px; }
 .user-row .user-meta { min-width: 0; }
 .user-row .user-meta p { overflow-wrap: anywhere; }
 .user-row .user-meta small { color: var(--muted); }
-.user-row .user-protected { align-self: center; color: var(--muted); font-size: .82rem; }
+.user-row .user-protected { align-self: center; color: var(--muted); font-size: .82rem; text-align: right; }
+
+.settings-form { width: min(100%, 860px); display: grid; gap: 16px; }
+.settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.settings-fields .settings-wide { grid-column: 1 / -1; }
+.settings-actions { display: flex; justify-content: flex-end; }
 
 .preview { background: #fff; border-radius: var(--r-lg); padding: clamp(18px, 3vw, 32px); }
 .preview .kicker { display: block; margin-bottom: 12px; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -241,6 +258,7 @@ dialog::backdrop { background: rgba(42, 31, 26, .6); -webkit-backdrop-filter: bl
   .side-foot { margin: 0 0 0 auto; border: 0; padding: 0; grid-auto-flow: column; }
   .side-user { display: none; }
   .side-foot .lbl { display: none; }
+  .user-admin-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .row { grid-template-columns: 56px 1fr; }
@@ -250,4 +268,12 @@ dialog::backdrop { background: rgba(42, 31, 26, .6); -webkit-backdrop-filter: bl
   .row-act { grid-column: 1 / -1; justify-content: flex-end; }
   .grid2 { grid-template-columns: 1fr; }
   .toolbar .field.sel { flex: 1 1 100%; }
+  .blog-toolbar .field.post-limit, .blog-toolbar .field.post-offset { flex: 1 1 calc(50% - 6px); }
+  .blog-toolbar #post-offset-apply { flex: 1 1 auto; }
+  .post-pagination { width: 100%; justify-content: space-between; margin-left: 0; }
+  .user-admin-layout { grid-template-columns: 1fr; gap: 24px; }
+  .user-row { grid-template-columns: 56px 1fr; }
+  .user-row .user-protected { text-align: left; }
+  .settings-fields { grid-template-columns: 1fr; }
+  .settings-fields .settings-wide { grid-column: auto; }
 }

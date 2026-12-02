@@ -133,6 +133,11 @@
   let sb = null;
   let menu = [], posts = [], settings = {}, menuCategories = [];
   let menuUsesFallback = false;
+  let publicPosts = [], postsUseFallback = false;
+  let publicFallbackPosts = [], postCategories = [];
+  let postLimit = 10, postOffset = 0, postTotal = 0;
+  let postAllTotal = 0, postPublishedTotal = 0, postCategory = '';
+  let postsLoadError = '';
   let currentUserId = '', adminUsers = [], editingUserId = '';
 
   function menuBawaan() {
@@ -147,6 +152,24 @@
       foto: '',
       tersedia: true,
       urutan: (index + 1) * 10,
+    }));
+  }
+
+  async function ambilArtikelPublik() {
+    const response = await fetch('api/public-posts.php', { headers: { Accept: 'application/json' } });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data || !Array.isArray(data.posts)) {
+      throw new Error(data && data.error ? data.error : 'Daftar artikel publik tidak bisa dibaca.');
+    }
+    return data.posts;
+  }
+
+  function postsBawaanPublik(items) {
+    return items.map((item, index) => ({
+      ...item,
+      id: -(index + 1),
+      created_at: new Date(Date.now() - index * 1000).toISOString(),
+      _publicFallback: true,
     }));
   }
 
@@ -327,21 +350,76 @@
     if (preview) {
       menuUsesFallback = true;
       menu = menuBawaan();
-      posts = bacaPostsPratinjau(); settings = {};
+      posts = bacaPostsPratinjau();
+      publicPosts = [];
+      publicFallbackPosts = [];
+      postsUseFallback = false;
+      postsLoadError = '';
+      try {
+        publicPosts = await ambilArtikelPublik();
+        postsUseFallback = publicPosts.length > 0;
+        publicFallbackPosts = postsBawaanPublik(publicPosts);
+      } catch (error) {
+        postsLoadError = pesan(error);
+        toast('Artikel publik tidak bisa dimuat: ' + postsLoadError, true);
+      }
+      postCategories = [...new Set([...posts, ...publicFallbackPosts].map(post => String(post.kategori || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+      const previewPosts = postCategory ? posts.filter(post => post.kategori === postCategory) : posts;
+      postAllTotal = posts.length;
+      postPublishedTotal = posts.filter(post => post.terbit).length;
+      postTotal = previewPosts.length;
+      if (postOffset >= postTotal && postOffset > 0) postOffset = Math.max(0, Math.ceil(postTotal / postLimit) - 1) * postLimit;
+      settings = {};
       menuCategories = [...new Set(menu.map(item => item.kategori))];
       gambarRingkasan(); gambarMenu(); gambarPosts(); isiPengaturan();
       return;
     }
-    const [m, p, s] = await Promise.all([
+    let postQuery = sb.from('posts').select('*', { count: 'exact' })
+      .order('created_at', { ascending: false }).order('id', { ascending: false });
+    if (postCategory) postQuery = postQuery.eq('kategori', postCategory);
+    const [m, p, s, categoriesResult, allPostsCount, publishedPostsCount] = await Promise.all([
       sb.from('menu_items').select('*').order('urutan').order('id'),
-      sb.from('posts').select('*').order('created_at', { ascending: false }),
+      postQuery.range(postOffset, postOffset + postLimit - 1),
       sb.from('settings').select('*'),
+      sb.from('posts').select('kategori'),
+      sb.from('posts').select('id', { count: 'exact', head: true }),
+      sb.from('posts').select('id', { count: 'exact', head: true }).eq('terbit', true),
     ]);
-    const gagal = m.error || p.error || s.error;
+    const gagal = m.error || p.error || s.error || allPostsCount.error || publishedPostsCount.error;
     if (gagal) toast('Gagal memuat data: ' + pesan(gagal) + ' (sudah menjalankan schema.sql?)', true);
     menuUsesFallback = !m.error && Array.isArray(m.data) && m.data.length === 0;
     menu = menuUsesFallback ? menuBawaan() : (m.data || []);
     posts = p.data || [];
+    publicPosts = [];
+    publicFallbackPosts = [];
+    postsUseFallback = false;
+    postTotal = p.count || 0;
+    postAllTotal = allPostsCount.count || 0;
+    postPublishedTotal = publishedPostsCount.count || 0;
+    postsLoadError = p.error || allPostsCount.error || publishedPostsCount.error
+      ? pesan(p.error || allPostsCount.error || publishedPostsCount.error)
+      : '';
+    if (!categoriesResult.error && Array.isArray(categoriesResult.data)) {
+      postCategories = [...new Set(categoriesResult.data.map(post => String(post.kategori || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+    } else {
+      postCategories = [...new Set(posts.map(post => String(post.kategori || '').trim()).filter(Boolean))];
+      if (categoriesResult.error) toast('Kategori artikel tidak bisa dimuat: ' + pesan(categoriesResult.error), true);
+    }
+    if (!p.error && !publishedPostsCount.error && postPublishedTotal === 0) {
+      try {
+        publicPosts = await ambilArtikelPublik();
+        postsUseFallback = publicPosts.length > 0;
+        publicFallbackPosts = postsBawaanPublik(publicPosts);
+        postCategories = [...new Set([...postCategories, ...publicFallbackPosts.map(post => String(post.kategori || '').trim()).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'id'));
+      } catch (error) {
+        postsLoadError = pesan(error);
+        toast('Artikel publik tidak bisa dimuat: ' + postsLoadError, true);
+      }
+    }
+    if (!p.error && postOffset >= postTotal && postOffset > 0) {
+      postOffset = Math.max(0, Math.ceil(postTotal / postLimit) - 1) * postLimit;
+      return muatSemua();
+    }
     settings = Object.fromEntries((s.data || []).map(r => [r.key, r.value]));
     let savedCategories = [];
     if (settings.menu_categories) {
@@ -363,10 +441,12 @@
   function gambarRingkasan() {
     const aktif = menu.filter(m => m.tersedia).length;
     const kat = menuCategories.length;
-    const terbit = posts.filter(p => p.terbit).length;
+    const fallbackCount = postsUseFallback ? publicFallbackPosts.length : 0;
+    const terbit = postPublishedTotal + fallbackCount;
+    const totalPosts = postAllTotal + fallbackCount;
     $('#stats').innerHTML = `
       <div class="stat s1"><b>${aktif}</b><span>Menu aktif</span><small>${menu.length - aktif} disembunyikan · ${kat} kategori</small></div>
-      <div class="stat s2"><b>${terbit}</b><span>Artikel terbit</span><small>${posts.length - terbit} draf</small></div>
+      <div class="stat s2"><b>${terbit}</b><span>Artikel terbit</span><small>${Math.max(0, totalPosts - terbit)} draf</small></div>
       <div class="stat s3"><b>${esc(settings.jam_buka || '—')}–${esc(settings.jam_tutup || '—')}</b><span>Jam buka (WIB)</span><small>Setiap hari</small></div>
       <div class="stat s4"><b style="font-size:1.4rem;line-height:1.2">${esc(settings.wa_number || '—')}</b><span>WhatsApp</span><small>Dipakai semua tombol chat</small></div>`;
   }
@@ -532,26 +612,131 @@
 
   // ── Blog ───────────────────────────────────────────────
   function gambarPosts() {
-    if (!posts.length) {
-      $('#post-list').innerHTML = `<div class="card empty"><h3>Belum ada artikel</h3><p>Selama belum ada artikel yang terbit, situs menampilkan artikel bawaan di /blog.php.</p></div>`;
-      return;
-    }
-    $('#post-list').innerHTML = `<div class="rows">${posts.map((p, i) => `
+    const categorySelect = $('#post-category');
+    categorySelect.innerHTML = '<option value="">Semua kategori</option>' +
+      postCategories.map(category => `<option value="${esc(category)}">${esc(category)}</option>`).join('');
+    categorySelect.value = postCategory;
+    $('#post-limit').value = String(postLimit);
+    $('#post-offset').value = String(postOffset);
+    $('#btn-post-seed').hidden = !postsUseFallback || preview;
+    $('#btn-post-seed').disabled = preview;
+    const filteredPreview = preview && postCategory ? posts.filter(post => post.kategori === postCategory) : posts;
+    const pageTotal = preview ? filteredPreview.length : postTotal;
+    const pagePosts = preview ? filteredPreview.slice(postOffset, postOffset + postLimit) : posts;
+    const fallbackVisible = postsUseFallback
+      ? publicFallbackPosts.filter(post => !postCategory || post.kategori === postCategory)
+      : [];
+    $('#post-page-info').textContent = pageTotal
+      ? `${postOffset + 1}–${Math.min(postOffset + postLimit, pageTotal)} dari ${pageTotal}`
+      : '0 artikel tersimpan';
+    $('#post-prev').disabled = postOffset <= 0;
+    $('#post-next').disabled = postOffset + postLimit >= pageTotal;
+    $('#post-offset-apply').disabled = !preview && !!postsLoadError;
+
+    const renderRows = items => `<div class="rows">${items.map((p, i) => `
       <div class="row${p.terbit ? '' : ' off'}" data-id="${p.id}">
         <div class="thumb ${PH[i % 3]}">${p.foto ? `<img alt="" loading="lazy" src="${esc(p.foto)}" onerror="this.remove()">` : '<svg class="ico"><use href="#i-file"/></svg>'}</div>
         <div class="row-main"><h3>${esc(p.judul)} <span class="pill ${p.terbit ? 'live' : 'draft'}">${p.terbit ? 'Terbit' : 'Draf'}</span>${p.kategori ? ` <span class="pill">${esc(p.kategori)}</span>` : ''}</h3><p>${esc(p.ringkasan || 'Tanpa ringkasan')}</p></div>
         <span class="price is-empty">${esc(new Date(p.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>
         <div class="row-act">
           ${p.terbit && !preview ? `<a class="icon-btn" href="${esc(SITE)}/blog.php#post-${esc(p.slug)}" target="_blank" rel="noopener" aria-label="Lihat di situs"><svg class="ico"><use href="#i-ext"/></svg></a>` : ''}
-          <button class="icon-btn" type="button" data-act="edit" aria-label="Ubah ${esc(p.judul)}"><svg class="ico"><use href="#i-edit"/></svg></button>
-          <button class="icon-btn danger" type="button" data-act="hapus" aria-label="Hapus ${esc(p.judul)}"><svg class="ico"><use href="#i-trash"/></svg></button>
+          <button class="icon-btn" type="button" data-act="edit" aria-label="Ubah ${esc(p.judul)}"${p._publicFallback ? ' disabled' : ''}><svg class="ico"><use href="#i-edit"/></svg></button>
+          <button class="icon-btn danger" type="button" data-act="hapus" aria-label="Hapus ${esc(p.judul)}"${p._publicFallback ? ' disabled' : ''}><svg class="ico"><use href="#i-trash"/></svg></button>
         </div>
       </div>`).join('')}</div>`;
+    const fallbackBlock = fallbackVisible.length
+      ? `<div class="group"><div class="group-head"><h2>Artikel di situs publik</h2><span class="count">${fallbackVisible.length} artikel</span></div><p class="msg warn">${preview ? 'Pratinjau artikel bawaan blog publik; data ini belum tersimpan.' : 'Artikel bawaan ini belum tersimpan di Supabase. Impor agar bisa dikelola di admin.'}</p>${renderRows(fallbackVisible)}</div>`
+      : '';
+    const savedBlock = pagePosts.length
+      ? renderRows(pagePosts)
+      : `<div class="card empty"><h3>${postsLoadError ? 'Gagal memuat artikel' : 'Belum ada artikel tersimpan'}</h3><p>${postsLoadError ? `Artikel tidak bisa dimuat: ${esc(postsLoadError)}` : 'Belum ada artikel tersimpan pada kategori ini.'}</p></div>`;
+    const loadNote = postsLoadError && pagePosts.length
+      ? `<p class="msg warn">Artikel tidak bisa dimuat sepenuhnya: ${esc(postsLoadError)}</p>`
+      : '';
+    $('#post-list').innerHTML = loadNote + fallbackBlock + savedBlock;
   }
+
+  $('#post-category').addEventListener('change', async e => {
+    postCategory = e.target.value;
+    postOffset = 0;
+    await muatSemua();
+  });
+  $('#post-limit').addEventListener('change', async e => {
+    postLimit = Math.max(1, parseInt(e.target.value, 10) || 10);
+    postOffset = 0;
+    await muatSemua();
+  });
+  $('#post-offset-apply').addEventListener('click', async () => {
+    postOffset = Math.max(0, parseInt($('#post-offset').value, 10) || 0);
+    await muatSemua();
+  });
+  $('#post-prev').addEventListener('click', async () => {
+    if (postOffset <= 0) return;
+    postOffset = Math.max(0, postOffset - postLimit);
+    await muatSemua();
+  });
+  $('#post-next').addEventListener('click', async () => {
+    if (postOffset + postLimit >= postTotal) return;
+    postOffset += postLimit;
+    await muatSemua();
+  });
+
+  $('#btn-post-new').addEventListener('click', e => {
+    if (!preview && (postsUseFallback || postsLoadError)) {
+      e.preventDefault();
+      toast(postsUseFallback
+        ? 'Impor artikel publik terlebih dahulu agar artikel bawaan tetap tampil di situs.'
+        : 'Artikel publik belum bisa dipastikan. Periksa koneksi sebelum membuat artikel baru.');
+    }
+  });
+  $('#btn-post-seed').addEventListener('click', async () => {
+    if (preview || !postsUseFallback || !publicPosts.length) return;
+    if (!confirm('Impor ' + publicPosts.length + ' artikel dari blog publik ke Supabase? Jika slug artikel sudah dipakai draf, slug artikel publik akan disesuaikan agar draf tidak tertimpa.')) return;
+    const now = Date.now();
+    const button = $('#btn-post-seed');
+    button.disabled = true;
+    try {
+      const { data: existingPosts, error: existingPostsError } = await sb.from('posts').select('slug');
+      if (existingPostsError) throw existingPostsError;
+      const usedSlugs = new Set((existingPosts || []).map(post => post.slug));
+    const rows = publicPosts.map((post, index) => {
+      const createdAt = new Date(now - index * 1000).toISOString();
+      const baseSlug = post.slug + '-publik';
+      let slug = post.slug;
+      if (usedSlugs.has(slug)) {
+        slug = baseSlug;
+        let suffix = 2;
+        while (usedSlugs.has(slug)) slug = baseSlug + '-' + suffix++;
+      }
+      usedSlugs.add(slug);
+      return {
+        slug,
+        judul: post.judul,
+        kategori: post.kategori,
+        ringkasan: post.ringkasan,
+        foto: post.foto,
+        menit_baca: post.menit_baca,
+        isi: post.isi,
+        terbit: true,
+        created_at: createdAt,
+        updated_at: createdAt,
+      };
+    });
+      const { error } = await sb.from('posts').insert(rows);
+      if (error) return toast(pesan(error), true);
+      postOffset = 0;
+      toast('Artikel publik diimpor.'); await muatSemua();
+    } catch (error) {
+      toast(pesan(error), true);
+    } finally {
+      button.disabled = preview || !postsUseFallback;
+    }
+  });
 
   $('#post-list').addEventListener('click', async e => {
     const row = e.target.closest('.row'); if (!row) return;
     const p = posts.find(x => x.id === Number(row.dataset.id)); if (!p) return;
+    if (p._publicFallback) return;
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'edit') {
       location.href = 'editor.php?id=' + encodeURIComponent(p.id);
@@ -652,15 +837,6 @@
     if (error) return toast(pesan(error), true);
     toast('Pengaturan disimpan.'); muatSemua();
   });
-  $('#form-pass').addEventListener('submit', async e => {
-    e.preventDefault();
-    const pw = $('#pass-new').value;
-    if (pw.length < 8) return toast('Password minimal 8 karakter.', true);
-    const { error } = await sb.auth.updateUser({ password: pw });
-    if (error) return toast(pesan(error), true);
-    $('#pass-new').value = ''; toast('Password diganti.');
-  });
-
   // ── Login / sesi ───────────────────────────────────────
   async function masuk(session) {
     currentUserId = session.user.id || '';
@@ -681,7 +857,6 @@
       $('#preview-banner').hidden = false;
       $('#user-email').textContent = 'Pratinjau lokal · hanya lihat';
       $('#btn-logout').hidden = true;
-      $('#form-pass').hidden = true;
       ['#btn-menu-new', '#btn-seed', '#btn-category-new'].forEach(s => { $(s).disabled = true; });
       $$('#form-settings input, #form-settings button, #form-menu button[type="submit"]')
         .forEach(el => { el.disabled = true; });

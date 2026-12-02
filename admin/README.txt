@@ -44,10 +44,20 @@ Menu yang ditambah atau diedit dari admin disimpan ke tabel Supabase `menu_items
 dibaca situs publik. Jika tabel menu masih kosong, admin menampilkan daftar bawaan situs; tekan
 "Impor menu publik" sekali agar daftar itu tersimpan, lalu kelola menu secara manual dari admin.
 
+Artikel yang ditulis dari admin disimpan ke tabel Supabase `posts`, yang juga dibaca situs publik.
+Jika tabel `posts` kosong, admin menampilkan artikel bawaan dari blog publik; tekan "Impor artikel
+publik" agar artikel itu tersimpan dan dapat diedit atau diterbitkan melalui admin. Situs admin dan
+publik harus memakai project Supabase yang sama agar perubahan tersinkron.
+
 Editor artikel memiliki pilihan font dan ukuran, warna teks/sorotan, tebal/miring/garis bawah/coret,
 judul, perataan, daftar, tautan, foto sampul, pratinjau, draf, dan terbitkan.
+Daftar Blog admin dapat difilter berdasarkan kategori dan memakai limit/offset untuk berpindah halaman.
+Kategori yang dipilih di editor tampil sebagai filter di halaman Blog publik.
 Di Menu, tombol Tambah kategori menyimpan kategori baru agar bisa dipilih saat membuat menu.
 Kategori disimpan pada tabel settings yang sudah ada, jadi tidak perlu migrasi database tambahan.
+
+Ganti password tersedia dari halaman login admin. Masukkan username, password lama, lalu password
+baru; password lama diverifikasi sebelum perubahan dikirim ke Supabase.
 
 HARGA HOT / ICE
 Menu punya dua kolom harga. "Harga / Hot" untuk harga biasa atau panas, "Harga Ice" untuk versi dingin.

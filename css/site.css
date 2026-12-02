@@ -206,6 +206,12 @@ h3 { font: 400 1.4rem/1.2 var(--serif); }
 .glass-card p { font-size: .95rem; font-weight: 300; color: rgba(255,255,255,.7); }
 
 /* ---------- Blog ---------- */
+.blog-filter-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.blog-filter-field { display: grid; gap: 6px; width: min(320px, 100%); }
+.blog-filter-field span { color: var(--muted); font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.blog-filter-field select { width: 100%; min-height: 46px; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; color: var(--ink); font: inherit; }
+.blog-filter-status { color: var(--muted); font-size: .9rem; }
+.blog-empty { margin-top: 20px; padding: 24px; border-radius: var(--r-lg); background: #fff; color: var(--muted); text-align: center; }
 .post-card { display: block; width: 100%; text-align: left; border: 0; cursor: pointer; font: inherit; color: inherit; }
 .post-card .card-body h3 { font-size: 1.25rem; }
 .post-card .card-foot { align-items: center; }
@@ -381,6 +387,7 @@ h3 { font: 400 1.4rem/1.2 var(--serif); }
   .about { grid-template-columns: 1fr; }
   .about-photo { height: 380px; }
   .cards { grid-template-columns: 1fr; }
+  .blog-filter-bar { align-items: stretch; flex-direction: column; }
   .card-photo { height: 240px; }
   .why-grid { grid-template-columns: 1fr; gap: 20px; }
   .section-head { flex-direction: column; align-items: flex-start; gap: 20px; }

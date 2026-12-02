@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#2a1f1a">
   <title>Admin — Tatamu Cafe &amp; Gelato</title>
   <link rel="icon" type="image/png" href="<?= tatamu_url('assets/favicon.png') ?>">
-  <link rel="stylesheet" href="<?= tatamu_url('css/admin.css') ?>">
+  <link rel="stylesheet" href="<?= tatamu_url('css/admin.css') ?>?v=<?= (int)filemtime(__DIR__ . '/css/admin.css') ?>">
 </head>
 <body>
 
@@ -89,7 +89,21 @@
       <section id="p-blog" hidden>
         <div class="page-head">
           <div><h1>Blog</h1><p>Artikel yang terbit menggantikan artikel bawaan di halaman Blog.</p></div>
-          <div class="actions"><a class="btn" id="btn-post-new" href="editor.php"><svg class="ico"><use href="#i-plus"/></svg>Tulis artikel</a></div>
+          <div class="actions">
+            <button class="btn ghost" type="button" id="btn-post-seed" hidden>Impor artikel publik</button>
+            <a class="btn" id="btn-post-new" href="editor.php"><svg class="ico"><use href="#i-plus"/></svg>Tulis artikel</a>
+          </div>
+        </div>
+        <div class="toolbar blog-toolbar">
+          <label class="field sel"><span>Kategori artikel</span><select id="post-category"><option value="">Semua kategori</option></select></label>
+          <label class="field sel post-limit"><span>Limit</span><select id="post-limit"><option value="10">10 artikel</option><option value="20">20 artikel</option><option value="50">50 artikel</option></select></label>
+          <label class="field post-offset"><span>Offset</span><input type="number" id="post-offset" min="0" step="10" value="0"></label>
+          <button class="btn ghost sm" type="button" id="post-offset-apply">Terapkan</button>
+          <div class="post-pagination">
+            <button class="btn ghost sm" type="button" id="post-prev">Sebelumnya</button>
+            <span id="post-page-info" aria-live="polite"></span>
+            <button class="btn ghost sm" type="button" id="post-next">Berikutnya</button>
+          </div>
         </div>
         <div id="post-list"></div>
       </section>
@@ -98,20 +112,15 @@
       <section id="p-pengaturan" hidden>
         <div class="page-head"><div><h1>Pengaturan</h1><p>Info umum yang dipakai di seluruh situs.</p></div></div>
         <div class="stack">
-          <form class="card form-narrow" id="form-settings">
+          <form class="card settings-form" id="form-settings">
             <h2>Info kafe</h2>
-            <label class="field"><span>Nomor WhatsApp</span><input type="text" id="set-wa" inputmode="numeric" placeholder="6282137505030"><small>Format internasional, tanpa + dan spasi. Dipakai semua tombol WhatsApp.</small></label>
-            <div class="grid2">
+            <div class="settings-fields">
+              <label class="field settings-wide"><span>Nomor WhatsApp</span><input type="text" id="set-wa" inputmode="numeric" placeholder="6282137505030"><small>Format internasional, tanpa + dan spasi. Dipakai semua tombol WhatsApp.</small></label>
               <label class="field"><span>Jam buka</span><input type="number" id="set-buka" min="0" max="23" step="1"></label>
               <label class="field"><span>Jam tutup</span><input type="number" id="set-tutup" min="1" max="24" step="1"></label>
             </div>
             <small class="muted">Jam dalam WIB, format 24 jam (mis. 10 dan 23). Dipakai untuk status "Buka sekarang" di beranda.</small>
-            <div><button class="btn" type="submit">Simpan pengaturan</button></div>
-          </form>
-          <form class="card form-narrow" id="form-pass" autocomplete="off">
-            <h2>Ganti password</h2>
-            <div class="field"><label class="field-label" for="pass-new">Password baru</label><div class="password-control"><input type="password" id="pass-new" autocomplete="new-password" minlength="8"><button class="password-toggle" type="button" data-password-toggle aria-label="Tampilkan sandi" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div><small>Minimal 8 karakter.</small></div>
-            <div><button class="btn ghost" type="submit">Ganti password</button></div>
+            <div class="settings-actions"><button class="btn" type="submit">Simpan pengaturan</button></div>
           </form>
         </div>
       </section>
@@ -121,17 +130,19 @@
           <div><h1>Akun admin</h1><p>Tambah akun dengan username dan sandi, ubah username/nama/sandi, atau hapus akun.</p></div>
         </div>
         <p class="msg warn user-admin-message" id="users-message" hidden></p>
-        <form class="card form-narrow user-create-form" id="form-user-create" novalidate>
-          <h2>Tambah akun admin</h2>
-          <label class="field"><span>Username</span><input type="text" id="user-new-username" autocomplete="off" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,29}"><small>3–30 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.</small></label>
-          <label class="field"><span>Nama tampil</span><input type="text" id="user-new-name" autocomplete="off" required maxlength="100"></label>
-          <div class="field"><label class="field-label" for="user-new-password">Password awal</label><div class="password-control"><input type="password" id="user-new-password" autocomplete="new-password" required minlength="8"><button class="password-toggle" type="button" data-password-toggle aria-label="Tampilkan sandi" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div><small>Minimal 8 karakter. Admin bisa menggantinya nanti.</small></div>
-          <p class="msg err" id="user-create-error" role="alert" hidden></p>
-          <div><button class="btn" type="submit" id="user-create-submit">Tambah akun</button></div>
-        </form>
-        <div class="user-list-wrap">
-          <h2>Daftar akun</h2>
-          <div id="users-list" class="rows"></div>
+        <div class="user-admin-layout">
+          <form class="card user-create-form" id="form-user-create" novalidate>
+            <h2>Tambah akun admin</h2>
+            <label class="field"><span>Username</span><input type="text" id="user-new-username" autocomplete="off" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,29}"><small>3–30 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.</small></label>
+            <label class="field"><span>Nama tampil</span><input type="text" id="user-new-name" autocomplete="off" required maxlength="100"></label>
+            <div class="field"><label class="field-label" for="user-new-password">Password awal</label><div class="password-control"><input type="password" id="user-new-password" autocomplete="new-password" required minlength="8"><button class="password-toggle" type="button" data-password-toggle aria-label="Tampilkan sandi" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div><small>Minimal 8 karakter. Admin bisa menggantinya nanti.</small></div>
+            <p class="msg err" id="user-create-error" role="alert" hidden></p>
+            <div><button class="btn" type="submit" id="user-create-submit">Tambah akun</button></div>
+          </form>
+          <div class="user-list-wrap">
+            <h2>Daftar akun</h2>
+            <div id="users-list" class="rows"></div>
+          </div>
         </div>
       </section>
     </main>
@@ -194,6 +205,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
   <script src="<?= tatamu_url('js/tatamu-data.js') ?>"></script>
-  <script src="<?= tatamu_url('js/admin.js') ?>"></script>
+  <script src="<?= tatamu_url('js/admin.js') ?>?v=<?= (int)filemtime(__DIR__ . '/js/admin.js') ?>"></script>
 </body>
 </html>
