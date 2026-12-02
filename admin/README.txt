@@ -2,7 +2,9 @@ TATAMU ADMIN PANEL
 
 File khusus admin berada langsung di folder ini agar susunannya tetap sederhana:
 - admin.css, admin.js, login.js, editor.js
-- users-api.php, login-api.php
+- tatamu-data.js, users-api.php, admin-login.php
+- assets/ berisi salinan logo, favicon, dan font yang digunakan admin.
+Salinan berdasarkan kategori proyek tersedia di css/admin.css, js/admin/, dan api/.
 
 HALAMAN
 - Dashboard: /admin/

@@ -8,14 +8,14 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#edefdf">
   <title>Editor Artikel — Tatamu Cafe &amp; Gelato</title>
-  <link rel="icon" type="image/png" href="<?= tatamu_url('assets/favicon.png') ?>">
+  <link rel="icon" type="image/png" href="<?= tatamu_url('admin/assets/favicon.png') ?>">
   <link rel="stylesheet" href="<?= tatamu_url('admin/admin.css') ?>">
 </head>
 <body>
   <main class="editor-page">
     <header class="editor-top">
       <a class="muted small" href="index.php#blog">← Kembali ke daftar artikel</a>
-      <img src="<?= tatamu_url('assets/logo-tatamu-horizontal.webp') ?>" alt="TATAMU" width="150" height="40">
+      <img src="<?= tatamu_url('admin/assets/logo-tatamu-horizontal.webp') ?>" alt="TATAMU" width="150" height="40">
     </header>
     <p class="msg warn preview-banner" id="preview-banner" hidden>Mode pratinjau WAMP: artikel dan foto tersimpan hanya di browser ini.</p>
     <section class="editor-layout">
@@ -79,7 +79,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
-  <script src="<?= tatamu_url('js/site/tatamu-data.js') ?>"></script>
+  <script src="<?= tatamu_url('admin/tatamu-data.js') ?>"></script>
   <script src="<?= tatamu_url('admin/editor.js') ?>"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#2a1f1a">
   <title>Masuk Admin — Tatamu Cafe &amp; Gelato</title>
-  <link rel="icon" type="image/png" href="<?= tatamu_url('assets/favicon.png') ?>">
+  <link rel="icon" type="image/png" href="<?= tatamu_url('admin/assets/favicon.png') ?>">
   <link rel="stylesheet" href="<?= tatamu_url('admin/admin.css') ?>">
 </head>
 <body>
@@ -18,7 +18,7 @@
   </svg>
   <main class="login">
     <div class="login-card">
-      <img src="<?= tatamu_url('assets/logo-tatamu-horizontal-espresso.webp') ?>" alt="TATAMU" width="170" height="46">
+      <img src="<?= tatamu_url('admin/assets/logo-tatamu-horizontal-espresso.webp') ?>" alt="TATAMU" width="170" height="46">
       <div>
         <h1>Masuk admin</h1>
         <p class="muted" style="margin-top:6px">Kelola menu, artikel blog, dan info Tatamu.</p>

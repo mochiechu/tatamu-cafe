@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#2a1f1a">
   <title>Admin — Tatamu Cafe &amp; Gelato</title>
-  <link rel="icon" type="image/png" href="<?= tatamu_url('assets/favicon.png') ?>">
+  <link rel="icon" type="image/png" href="<?= tatamu_url('admin/assets/favicon.png') ?>">
   <link rel="stylesheet" href="<?= tatamu_url('admin/admin.css') ?>">
 </head>
 <body>
@@ -34,7 +34,7 @@
   <div class="shell" id="view-app" hidden>
     <aside class="side">
       <div class="side-logo">
-        <img src="<?= tatamu_url('assets/logo-tatamu-horizontal.webp') ?>" alt="TATAMU" width="150" height="40">
+        <img src="<?= tatamu_url('admin/assets/logo-tatamu-horizontal.webp') ?>" alt="TATAMU" width="150" height="40">
         <small>Admin panel</small>
       </div>
       <nav class="nav" aria-label="Menu admin">
@@ -193,7 +193,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
-  <script src="<?= tatamu_url('js/site/tatamu-data.js') ?>"></script>
+  <script src="<?= tatamu_url('admin/tatamu-data.js') ?>"></script>
   <script src="<?= tatamu_url('admin/admin.js') ?>"></script>
 </body>
 </html>

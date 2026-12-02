@@ -7,7 +7,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /var/www/html
 COPY . /var/www/html/
-RUN a2enmod rewrite headers && chown -R www-data:www-data /var/www/html
+RUN test -f /var/www/html/admin/index.php && \
+    test -f /var/www/html/admin/login.php && \
+    test -f /var/www/html/admin/editor.php && \
+    test -f /var/www/html/admin/.htaccess && \
+    test -f /var/www/html/admin/admin-login.php && \
+    test -f /var/www/html/admin/users-api.php && \
+    a2enmod rewrite headers && \
+    chown -R www-data:www-data /var/www/html
 
 COPY docker-entrypoint.sh /usr/local/bin/tatamu-entrypoint
 RUN chmod +x /usr/local/bin/tatamu-entrypoint
