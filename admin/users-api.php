@@ -119,7 +119,7 @@ function text_length(string $value): int
 }
 
 $local = [];
-$localFile = dirname(__DIR__, 2) . '/config/secrets.php';
+$localFile = dirname(__DIR__) . '/config/secrets.php';
 if (is_file($localFile)) {
     $loaded = require $localFile;
     if (is_array($loaded)) $local = $loaded;

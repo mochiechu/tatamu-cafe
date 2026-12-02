@@ -5,7 +5,6 @@ PENTING: Struktur visual landing page, CSS, gambar, font, dan JavaScript asal da
 STRUKTUR
 - index.php, menu.php, blog.php: halaman website di root.
 - admin/: halaman login, dashboard, editor, CSS/JavaScript dan API khusus admin.
-- admin/css/, admin/js/, admin/api/: aset dan endpoint yang tetap berada di folder admin.
 - api/supabase-config.php: konfigurasi publik bersama untuk website dan admin.
 - assets/: logo, gambar, ikon dan font yang dipakai bersama.
 - css/site.css dan js/site/: stylesheet dan JavaScript website publik.

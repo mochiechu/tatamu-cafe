@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#edefdf">
   <title>Editor Artikel — Tatamu Cafe &amp; Gelato</title>
   <link rel="icon" type="image/png" href="<?= tatamu_url('assets/favicon.png') ?>">
-  <link rel="stylesheet" href="<?= tatamu_url('admin/css/admin.css') ?>">
+  <link rel="stylesheet" href="<?= tatamu_url('admin/admin.css') ?>">
 </head>
 <body>
   <main class="editor-page">
@@ -80,6 +80,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
   <script src="<?= tatamu_url('js/site/tatamu-data.js') ?>"></script>
-  <script src="<?= tatamu_url('admin/js/editor.js') ?>"></script>
+  <script src="<?= tatamu_url('admin/editor.js') ?>"></script>
 </body>
 </html>

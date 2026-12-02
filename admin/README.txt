@@ -1,9 +1,8 @@
 TATAMU ADMIN PANEL
 
-CSS, JavaScript, dan endpoint khusus admin tetap tersimpan di folder admin:
-- css/admin.css
-- js/
-- api/
+File khusus admin berada langsung di folder ini agar susunannya tetap sederhana:
+- admin.css, admin.js, login.js, editor.js
+- users-api.php, login-api.php
 
 HALAMAN
 - Dashboard: /admin/
