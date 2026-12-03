@@ -43,6 +43,7 @@ SETUP SUPABASE
 Menu yang ditambah atau diedit dari admin disimpan ke tabel Supabase `menu_items`, yang juga
 dibaca situs publik. Jika tabel menu masih kosong, admin menampilkan daftar bawaan situs; tekan
 "Impor menu publik" sekali agar daftar itu tersimpan, lalu kelola menu secara manual dari admin.
+Tambah atau ubah menu membuka halaman editor tersendiri, bukan dialog mengambang.
 
 Artikel yang ditulis dari admin disimpan ke tabel Supabase `posts`, yang juga dibaca situs publik.
 Jika tabel `posts` kosong, admin menampilkan artikel bawaan dari blog publik; tekan "Impor artikel

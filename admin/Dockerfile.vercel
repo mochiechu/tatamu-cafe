@@ -8,10 +8,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /var/www/html
 COPY . /var/www/html/
 RUN test -f /var/www/html/index.php && \
+    test -f /var/www/html/menu-editor.php && \
     test -f /var/www/html/login.php && \
     test -f /var/www/html/editor.php && \
     test -f /var/www/html/css/admin.css && \
     test -f /var/www/html/js/admin.js && \
+    test -f /var/www/html/js/menu-editor.js && \
     test -f /var/www/html/js/login.js && \
     test -f /var/www/html/js/editor.js && \
     test -f /var/www/html/js/tatamu-data.js && \

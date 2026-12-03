@@ -1,4 +1,4 @@
-<template id="post-wfc">
+<template id="post-wfc" data-cover="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/ce305672-6da8-4c81-80b5-c3853afd35d1_800w.jpg">
   <article class="post">
     <span class="kicker">Workspace · 3 menit baca</span>
     <h2>Work from cafe di Purworejo: kenapa Tatamu enak untuk kerja dan belajar</h2>
@@ -12,7 +12,7 @@
     <p class="post-note">Fasilitas seperti wifi dan colokan sebaiknya ditanyakan langsung lewat WhatsApp agar infonya selalu terbaru.</p>
   </article>
 </template>
-<template id="post-gelato">
+<template id="post-gelato" data-cover="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/5fe49f96-1c36-4800-8d69-bcddec308154_1600w.webp">
   <article class="post">
     <span class="kicker">Gelato · 2 menit baca</span>
     <h2>Gelato homemade Tatamu: satu scoop untuk jeda manis</h2>
@@ -25,7 +25,7 @@
     <p>Untuk semua orang. Satu scoop cukup untuk jeda singkat, dan porsi lebih banyak enak dinikmati bareng keluarga atau teman. Harga di Tatamu termasuk ramah di kantong, dengan kisaran Rp25–50 ribu per orang.</p>
   </article>
 </template>
-<template id="post-menu">
+<template id="post-menu" data-cover="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/0acbf0ca-a573-48bb-8153-e1d57e4604ce_1600w.webp">
   <article class="post">
     <span class="kicker">Menu · 3 menit baca</span>
     <h2>Menu yang sering dipesan: dari frappe tiramisu sampai nasi goreng tatamu</h2>

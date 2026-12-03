@@ -190,6 +190,11 @@ dialog::backdrop { background: rgba(42, 31, 26, .6); -webkit-backdrop-filter: bl
 .editor-top img { width: 150px; }
 .editor-layout .page-head { margin-bottom: 20px; }
 .editor-layout .page-head p { color: var(--muted); margin-top: 6px; }
+.menu-editor-page { width: min(900px, 100%); }
+.menu-editor-page .page-head { margin-bottom: 20px; }
+.menu-editor-page .page-head p { color: var(--muted); margin-top: 6px; }
+.menu-form { display: grid; gap: 20px; }
+.menu-available { align-self: center; }
 .article-form { display: grid; gap: 20px; }
 .rich-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md) var(--r-md) 0 0; background: #f8f8f2; }
 .rich-toolbar > button, .rich-toolbar > select { min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; }

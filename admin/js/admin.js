@@ -14,7 +14,6 @@
     if (i > 0) return 'Ice ' + rp(i);
     return h > 0 ? rp(h) : null;
   };
-  const BUCKET = 'tatamu';
   const PREVIEW_POSTS_KEY = 'tatamu-admin-preview-posts';
   const LOCAL_SITE = isLocal ? new URL('../', location.href).href.replace(/\/+$/, '') : '';
   const SITE = (cfg.siteUrl && /^https?:\/\//i.test(cfg.siteUrl) ? cfg.siteUrl : LOCAL_SITE).replace(/\/+$/, '');
@@ -183,52 +182,6 @@
   const setErr = (el, msg) => { el.textContent = msg || ''; el.hidden = !msg; };
   const pesan = e => (e && e.message) ? e.message : 'Terjadi kesalahan.';
   const slugify = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
-
-  async function kecilkan(file, max = 1400) {
-    if (!/^image\//.test(file.type)) throw new Error('File harus berupa gambar.');
-    const bmp = await createImageBitmap(file);
-    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    const blob = await new Promise(r => c.toBlob(r, 'image/webp', .85));
-    if (!blob) throw new Error('Gagal memproses gambar.');
-    return blob;
-  }
-  async function unggah(file) {
-    const blob = await kecilkan(file);
-    if (preview) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Gagal membaca foto untuk pratinjau lokal.'));
-        reader.readAsDataURL(blob);
-      });
-    }
-    const path = 'foto/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.webp';
-    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/webp', cacheControl: '31536000' });
-    if (error) throw error;
-    return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-  }
-
-  // Kotak foto di dialog (dipakai menu dan artikel)
-  function pasangFoto(prefix, state) {
-    const prev = $('#' + prefix + '-prev'), file = $('#' + prefix + '-file'), hapus = $('#' + prefix + '-foto-hapus'), info = $('#' + prefix + '-up');
-    const asal = info.textContent;
-    const tampil = () => {
-      prev.innerHTML = state.foto ? `<img alt="" src="${esc(state.foto)}">` : 'Belum ada foto';
-      hapus.hidden = !state.foto;
-    };
-    file.addEventListener('change', async () => {
-      const f = file.files[0]; if (!f) return;
-      info.textContent = 'Mengunggah…';
-      try { state.foto = await unggah(f); info.textContent = asal; tampil(); }
-      catch (e) { info.textContent = 'Gagal: ' + pesan(e); }
-      file.value = '';
-    });
-    hapus.addEventListener('click', () => { state.foto = ''; tampil(); });
-    return tampil;
-  }
 
   // ── Tampilan & navigasi ────────────────────────────────
   function tampilkan(view) {
@@ -492,26 +445,7 @@
     }).join('');
   }
 
-  const mFoto = { foto: '' };
-  const tampilFotoMenu = pasangFoto('m', mFoto);
-  let mId = null;
-
-  function bukaMenu(item) {
-    mId = item ? item.id : null;
-    $('#dlg-menu-title').textContent = item ? 'Ubah menu' : 'Tambah menu';
-    $('#m-nama').value = item ? item.nama : '';
-    $('#m-kategori').value = item ? item.kategori : ($('#menu-cat').value !== 'Semua' ? $('#menu-cat').value : '');
-    $('#m-desk').value = item ? item.deskripsi : '';
-    $('#m-harga').value = item ? item.harga : 0;
-    $('#m-ice').value = item ? item.harga_ice : 0;
-    $('#m-tag').value = item ? item.tag : '';
-    $('#m-urutan').value = item ? item.urutan : (menu.reduce((a, m) => Math.max(a, m.urutan), 0) + 10);
-    $('#m-tersedia').checked = item ? item.tersedia : true;
-    mFoto.foto = item ? item.foto : '';
-    tampilFotoMenu(); setErr($('#m-err'), '');
-    $('#dlg-menu').showModal();
-  }
-  $('#btn-menu-new').addEventListener('click', () => bukaMenu(null));
+  $('#btn-menu-new').addEventListener('click', () => { location.href = 'menu-editor.php'; });
   $('#menu-q').addEventListener('input', gambarMenu);
   $('#menu-cat').addEventListener('change', gambarMenu);
   $('#btn-category-new').addEventListener('click', () => {
@@ -551,33 +485,12 @@
     }
   });
 
-  $('#form-menu').addEventListener('submit', async e => {
-    e.preventDefault();
-    const nama = $('#m-nama').value.trim(), kategori = $('#m-kategori').value.trim();
-    if (!nama || !kategori) return setErr($('#m-err'), 'Nama dan kategori wajib diisi.');
-    const row = {
-      nama, kategori,
-      deskripsi: $('#m-desk').value.trim(),
-      harga: Math.max(0, parseInt($('#m-harga').value, 10) || 0),
-      harga_ice: Math.max(0, parseInt($('#m-ice').value, 10) || 0),
-      tag: $('#m-tag').value.trim(),
-      foto: mFoto.foto,
-      urutan: parseInt($('#m-urutan').value, 10) || 0,
-      tersedia: $('#m-tersedia').checked,
-    };
-    const btn = $('#m-save'); btn.disabled = true; setErr($('#m-err'), '');
-    const { error } = mId ? await sb.from('menu_items').update(row).eq('id', mId) : await sb.from('menu_items').insert(row);
-    btn.disabled = false;
-    if (error) return setErr($('#m-err'), pesan(error));
-    $('#dlg-menu').close(); toast('Menu disimpan.'); await muatSemua();
-  });
-
   $('#menu-list').addEventListener('click', async e => {
     if (preview || menuUsesFallback) return;
     const row = e.target.closest('.row'); if (!row) return;
     const item = menu.find(m => m.id === Number(row.dataset.id)); if (!item) return;
     const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'edit') bukaMenu(item);
+    if (act === 'edit') location.href = 'menu-editor.php?id=' + encodeURIComponent(item.id);
     if (act === 'hapus' && confirm('Hapus "' + item.nama + '"? Tindakan ini tidak bisa dibatalkan.')) {
       const { error } = await sb.from('menu_items').delete().eq('id', item.id);
       if (error) return toast(pesan(error), true);
@@ -858,7 +771,7 @@
       $('#user-email').textContent = 'Pratinjau lokal · hanya lihat';
       $('#btn-logout').hidden = true;
       ['#btn-menu-new', '#btn-seed', '#btn-category-new'].forEach(s => { $(s).disabled = true; });
-      $$('#form-settings input, #form-settings button, #form-menu button[type="submit"]')
+      $$('#form-settings input, #form-settings button')
         .forEach(el => { el.disabled = true; });
       tampilkan('app');
       buka(location.hash.slice(1));

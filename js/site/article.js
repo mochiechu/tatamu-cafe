@@ -20,30 +20,35 @@
   const article = fallback && fallback.content.querySelector('article');
   if (article) {
     content.replaceChildren(article.cloneNode(true));
-    updateMetadata(article.querySelector('h2')?.textContent || '');
+    const title = article.querySelector('h2')?.textContent || '';
+    prependCover(fallback.dataset.cover || '', title);
+    updateMetadata(title);
     return;
   }
   showNotFound();
 
   function renderPost(post) {
     content.innerHTML = window.tatamuRenderPost(post);
-    if (post.foto) {
-      try {
-        const imageUrl = new URL(post.foto, location.href);
-        if (imageUrl.protocol === 'https:' || imageUrl.protocol === 'http:') {
-          const image = document.createElement('img');
-          image.className = 'article-cover';
-          image.src = imageUrl.href;
-          image.alt = post.judul || 'Foto artikel';
-          image.loading = 'eager';
-          image.addEventListener('error', () => image.remove(), { once: true });
-          content.prepend(image);
-        }
-      } catch (error) {
-        console.error('Foto artikel memiliki URL yang tidak valid.', error);
-      }
-    }
+    const fallback = document.getElementById('post-' + post.slug);
+    prependCover(post.foto || fallback?.dataset.cover || '', post.judul || 'Foto artikel');
     updateMetadata(post.judul || '');
+  }
+
+  function prependCover(source, title) {
+    if (!source) return;
+    try {
+      const imageUrl = new URL(source, location.href);
+      if (imageUrl.protocol !== 'https:' && imageUrl.protocol !== 'http:') return;
+      const image = document.createElement('img');
+      image.className = 'article-cover';
+      image.src = imageUrl.href;
+      image.alt = title || 'Foto artikel';
+      image.loading = 'eager';
+      image.addEventListener('error', () => image.remove(), { once: true });
+      content.prepend(image);
+    } catch (error) {
+      console.error('Foto artikel memiliki URL yang tidak valid.', error);
+    }
   }
 
   function updateMetadata(title) {

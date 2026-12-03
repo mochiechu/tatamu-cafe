@@ -148,38 +148,6 @@
     </main>
   </div>
 
-  <!-- ================= DIALOG MENU ================= -->
-  <dialog id="dlg-menu" aria-labelledby="dlg-menu-title">
-    <form class="dlg" id="form-menu" novalidate>
-      <div class="dlg-head"><h2 id="dlg-menu-title">Tambah menu</h2><button class="icon-btn" type="button" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button></div>
-      <div class="grid2">
-        <label class="field"><span>Nama menu</span><input type="text" id="m-nama" required maxlength="80"></label>
-        <label class="field"><span>Kategori</span><input type="text" id="m-kategori" list="kat-list" required maxlength="40" placeholder="Minuman"><datalist id="kat-list"></datalist></label>
-      </div>
-      <label class="field"><span>Deskripsi singkat</span><input type="text" id="m-desk" maxlength="140" placeholder="Boleh dikosongkan"></label>
-      <div class="grid2">
-        <div class="grid2" style="grid-column:1/-1"><label class="field"><span>Harga / Hot (Rp)</span><input type="number" id="m-harga" min="0" step="500" value="0"><small>Harga biasa, atau harga panas kalau menu punya 2 pilihan.</small></label><label class="field"><span>Harga Ice (Rp)</span><input type="number" id="m-ice" min="0" step="500" value="0"><small>Isi hanya kalau ada versi dingin. 0 = tidak ada.</small></label></div>
-        <label class="field"><span>Label kecil</span><input type="text" id="m-tag" list="tag-list" maxlength="20" placeholder="Favorit, Baru, ..."><datalist id="tag-list"><option value="Favorit"><option value="Baru"><option value="Terlaris"><option value="Musiman"></datalist></label>
-      </div>
-      <div class="field"><span>Foto</span>
-        <div class="photo-field">
-          <div class="photo-prev" id="m-prev">Belum ada foto</div>
-          <div class="photo-ctl">
-            <label class="btn ghost sm file-btn"><svg class="ico"><use href="#i-image"/></svg>Unggah foto<input type="file" id="m-file" accept="image/*"></label>
-            <button class="btn danger sm" type="button" id="m-foto-hapus" hidden>Hapus foto</button>
-            <small id="m-up">Otomatis dikecilkan agar situs tetap cepat.</small>
-          </div>
-        </div>
-      </div>
-      <div class="grid2">
-        <label class="field"><span>Urutan tampil</span><input type="number" id="m-urutan" step="1"><small>Angka kecil tampil lebih dulu. Urutan kategori mengikuti menu pertamanya.</small></label>
-        <label class="check" style="align-self:center"><input type="checkbox" id="m-tersedia" checked>Tersedia (tampil di situs)</label>
-      </div>
-      <p class="msg err" id="m-err" role="alert" hidden></p>
-      <div class="dlg-foot"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit" id="m-save">Simpan</button></div>
-    </form>
-  </dialog>
-
   <dialog id="dlg-category" aria-labelledby="dlg-category-title">
     <form class="dlg" id="form-category" novalidate>
       <div class="dlg-head"><h2 id="dlg-category-title">Tambah kategori menu</h2><button class="icon-btn" type="button" data-close aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button></div>
