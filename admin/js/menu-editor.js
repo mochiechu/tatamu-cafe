@@ -10,10 +10,31 @@
   const saveButton = $('#m-save');
   const itemIdParam = new URLSearchParams(location.search).get('id');
   const itemId = itemIdParam && /^\d+$/.test(itemIdParam) ? Number(itemIdParam) : null;
+  const initialCategory = (new URLSearchParams(location.search).get('kategori') || '').trim();
+  const categorySelect = $('#m-kategori');
+  const categoryAddButton = $('#m-cat-new');
+  const categoryHint = $('#m-cat-hint');
+  const categoryDialog = $('#dlg-category');
+  const categoryForm = $('#form-category');
+  const categoryNameInput = $('#category-name');
+  const categoryError = $('#category-error');
+  const categorySaveButton = $('#category-save');
   let supabase = null;
   let photoUrl = '';
+  let categoryNames = [];
+  let toastTimer = null;
 
   const errorMessage = error => error && error.message ? error.message : 'Terjadi kesalahan.';
+
+  function toast(message, bad) {
+    const node = $('#toast');
+    if (!node) return;
+    node.textContent = message;
+    node.classList.toggle('bad', !!bad);
+    node.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('show'), 3200);
+  }
 
   function showError(message) {
     errorBox.textContent = message || '';
@@ -33,11 +54,31 @@
     imageDelete.hidden = !photoUrl;
   }
 
+  function renderCategoryOptions(selectedValue) {
+    categorySelect.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = categoryNames.length ? 'Pilih kategori…' : 'Belum ada kategori — tambah dulu';
+    categorySelect.appendChild(placeholder);
+
+    categoryNames.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      categorySelect.appendChild(option);
+    });
+
+    const chosen = selectedValue && categoryNames.includes(selectedValue) ? selectedValue : '';
+    categorySelect.value = chosen;
+    categoryHint.textContent = categoryNames.length
+      ? 'Pilih kategori menu, atau klik “Tambah” untuk membuat kategori baru.'
+      : 'Belum ada kategori. Klik “Tambah” untuk membuat kategori pertama.';
+  }
+
   function fillForm(item, categories) {
     $('#m-editor-title').textContent = item ? 'Ubah menu' : 'Tambah menu';
     document.title = (item ? 'Ubah Menu' : 'Tambah Menu') + ' — Tatamu Cafe & Gelato';
     $('#m-nama').value = item ? item.nama : '';
-    $('#m-kategori').value = item ? item.kategori : '';
     $('#m-desk').value = item ? item.deskripsi : '';
     $('#m-harga').value = item ? item.harga : 0;
     $('#m-ice').value = item ? item.harga_ice : 0;
@@ -46,14 +87,18 @@
     $('#m-tersedia').checked = item ? item.tersedia : true;
     photoUrl = item ? item.foto || '' : '';
 
-    const list = $('#kat-list');
-    list.replaceChildren();
-    categories.names.forEach(name => {
-      const option = document.createElement('option');
-      option.value = name;
-      list.appendChild(option);
-    });
+    categoryNames = [...categories.names];
+    if (item && item.kategori && !categoryNames.includes(item.kategori)) {
+      categoryNames.push(item.kategori);
+    }
+    const selectedCategory = item
+      ? item.kategori
+      : (initialCategory && categoryNames.includes(initialCategory) ? initialCategory : '');
+    renderCategoryOptions(selectedCategory);
+
     renderPhoto();
+    categorySelect.disabled = false;
+    categoryAddButton.disabled = false;
     imageInput.disabled = false;
     saveButton.disabled = false;
   }
@@ -167,6 +212,52 @@
   imageDelete.addEventListener('click', () => {
     photoUrl = '';
     renderPhoto();
+  });
+
+  categoryDialog.addEventListener('click', event => {
+    if (event.target === categoryDialog) categoryDialog.close();
+  });
+  categoryDialog.querySelectorAll('[data-close]').forEach(button => {
+    button.addEventListener('click', () => categoryDialog.close());
+  });
+  categoryAddButton.addEventListener('click', () => {
+    categoryNameInput.value = '';
+    categoryError.textContent = '';
+    categoryError.hidden = true;
+    categoryDialog.showModal();
+    categoryNameInput.focus();
+  });
+  categoryForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = categoryNameInput.value.trim();
+    const setCategoryError = msg => {
+      categoryError.textContent = msg || '';
+      categoryError.hidden = !msg;
+    };
+    setCategoryError('');
+    if (!name) return setCategoryError('Nama kategori wajib diisi.');
+    if (name.length > 40) return setCategoryError('Nama kategori maksimal 40 karakter.');
+    if (categoryNames.some(category => category.toLowerCase() === name.toLowerCase())) {
+      return setCategoryError('Kategori tersebut sudah ada.');
+    }
+
+    const nextCategories = [...categoryNames, name];
+    categorySaveButton.disabled = true;
+    try {
+      const { error } = await supabase.from('settings').upsert({
+        key: 'menu_categories',
+        value: JSON.stringify(nextCategories),
+      });
+      if (error) throw error;
+      categoryNames = nextCategories;
+      renderCategoryOptions(name);
+      categoryDialog.close();
+      toast('Kategori ditambahkan dan dipilih.');
+    } catch (error) {
+      setCategoryError(errorMessage(error));
+    } finally {
+      categorySaveButton.disabled = false;
+    }
   });
 
   form.addEventListener('submit', async event => {

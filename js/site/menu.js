@@ -35,11 +35,15 @@ const CADANGAN = [['ph-latte','i-coffee'],['ph-berry','i-gelato'],['ph-pistachio
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  let data = MENU, cats = [], aktif = 'Semua';
+  let data = MENU, cats = [], savedCats = [], aktif = 'Semua';
   const gaya = c => GAYA[c] || (() => { const f = CADANGAN[cats.indexOf(c) % 3]; return { warna: f[0], ikon: f[1] }; })();
 
   function build() {
-    cats = [...new Set(data.map(m => m.kategori))];
+    const itemCats = [...new Set(data.map(m => m.kategori))];
+    cats = [
+      ...savedCats.filter(c => itemCats.includes(c)),
+      ...itemCats.filter(c => !savedCats.includes(c)),
+    ];
     if (aktif !== 'Semua' && !cats.includes(aktif)) aktif = 'Semua';
 
     list.innerHTML = cats.map(c => {
@@ -96,9 +100,23 @@ const CADANGAN = [['ph-latte','i-coffee'],['ph-berry','i-gelato'],['ph-pistachio
   build();
 
   if (window.tatamuFetch) {
-    tatamuFetch('menu_items?select=*&tersedia=eq.true&order=urutan.asc,id.asc')
-      .then(rows => {
-        data = rows.map(r => ({ kategori: r.kategori, nama: r.nama, desk: r.deskripsi || '', harga: r.harga || 0, ice: r.harga_ice || 0, foto: r.foto || '', tag: r.tag || '' }));
+    Promise.allSettled([
+      tatamuFetch('menu_items?select=*&tersedia=eq.true&order=urutan.asc,id.asc'),
+      tatamuFetch('settings?select=value&key=eq.menu_categories'),
+    ])
+      .then(([menusRes, catsRes]) => {
+        if (menusRes.status !== 'fulfilled') throw menusRes.reason;
+        if (catsRes.status === 'fulfilled' && catsRes.value && catsRes.value[0] && catsRes.value[0].value) {
+          try {
+            const parsed = JSON.parse(catsRes.value[0].value);
+            if (Array.isArray(parsed)) {
+              savedCats = parsed.filter(c => typeof c === 'string').map(c => c.trim()).filter(Boolean);
+            }
+          } catch (_) {
+            savedCats = [];
+          }
+        }
+        data = menusRes.value.map(r => ({ kategori: r.kategori, nama: r.nama, desk: r.deskripsi || '', harga: r.harga || 0, ice: r.harga_ice || 0, foto: r.foto || '', tag: r.tag || '' }));
         build();
       })
       .catch(() => {

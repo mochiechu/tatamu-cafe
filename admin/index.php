@@ -81,6 +81,15 @@
           <label class="field"><span>Cari</span><input type="search" id="menu-q" placeholder="Nama menu"></label>
           <label class="field sel"><span>Kategori</span><select id="menu-cat"></select></label>
         </div>
+        <div class="card cat-panel" id="menu-categories-panel">
+          <div class="cat-panel-head">
+            <div>
+              <h2>Kategori menu</h2>
+              <p class="small muted">Klik kategori untuk memfilter daftar menu. Kategori di sini bisa dipilih saat menambah menu.</p>
+            </div>
+          </div>
+          <div class="cat-chips" id="menu-categories-list"></div>
+        </div>
         <div id="menu-list"></div>
       </section>
 

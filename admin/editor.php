@@ -80,6 +80,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
   <script src="<?= tatamu_url('js/tatamu-data.js') ?>"></script>
-  <script src="<?= tatamu_url('js/editor.js') ?>"></script>
+  <script src="<?= tatamu_url('js/editor.js') ?>?v=<?= (int)filemtime(__DIR__ . '/js/editor.js') ?>"></script>
 </body>
 </html>

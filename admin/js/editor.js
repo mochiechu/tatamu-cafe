@@ -149,6 +149,20 @@
     supabase.auth.onAuthStateChange(event => {
       if (event === 'SIGNED_OUT') location.replace('login.php');
     });
+    const { data: postCatRows } = await supabase.from('posts').select('kategori');
+    if (Array.isArray(postCatRows)) {
+      const list = $('#pkat-list');
+      const existing = new Set([...list.options].map(option => option.value.toLowerCase()));
+      postCatRows.forEach(item => {
+        const cat = String(item.kategori || '').trim();
+        if (cat && !existing.has(cat.toLowerCase())) {
+          existing.add(cat.toLowerCase());
+          const option = document.createElement('option');
+          option.value = cat;
+          list.appendChild(option);
+        }
+      });
+    }
     if (!postId) return fillForm(null);
     const { data: row, error: loadError } = await supabase.from('posts').select('*').eq('id', postId).maybeSingle();
     if (loadError) return showError('Gagal memuat artikel: ' + errorMessage(loadError));

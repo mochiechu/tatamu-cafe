@@ -98,7 +98,7 @@
 
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
   <script src="<?= tatamu_url('js/site/tatamu-data.js') ?>"></script>
-  <script src="<?= tatamu_url('js/site/menu.js') ?>"></script>
+  <script src="<?= tatamu_url('js/site/menu.js') ?>?v=<?= (int)filemtime(__DIR__ . '/js/site/menu.js') ?>"></script>
   <script src="<?= tatamu_url('js/site/script.js') ?>"></script>
 </body>
 </html>

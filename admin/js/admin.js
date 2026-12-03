@@ -24,7 +24,16 @@
   let postLimit = 10, postOffset = 0, postTotal = 0;
   let postAllTotal = 0, postPublishedTotal = 0, postCategory = '';
   let menuLoadError = '', postsLoadError = '';
-  let currentUserId = '', adminUsers = [], editingUserId = '';
+  let currentUserId = '', adminUsers = [], editingUserId = '', editingCategory = '';
+
+  function parseMenuCategories(raw) {
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.some(category => typeof category !== 'string')) {
+      throw new Error('Format kategori tersimpan tidak valid.');
+    }
+    return [...new Set(parsed.map(category => category.trim()).filter(Boolean))];
+  }
 
   // ── Util ───────────────────────────────────────────────
   let toastT;
@@ -154,7 +163,15 @@
       postTotal = posts.filter(post => !postCategory || post.kategori === postCategory).length;
       postCategories = [...new Set(posts.map(post => String(post.kategori || '').trim()).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, 'id'));
-      menuCategories = [...new Set(menu.map(item => String(item.kategori || '').trim()).filter(Boolean))];
+      let savedCategories = [];
+      if (settings.menu_categories) {
+        try {
+          savedCategories = parseMenuCategories(settings.menu_categories);
+        } catch (error) {
+          toast('Daftar kategori tidak bisa dibaca: ' + pesan(error), true);
+        }
+      }
+      menuCategories = [...new Set([...savedCategories, ...menu.map(item => String(item.kategori || '').trim()).filter(Boolean)])];
       if (postOffset >= postTotal && postOffset > 0) postOffset = Math.max(0, Math.ceil(postTotal / postLimit) - 1) * postLimit;
       if (results[2].status === 'rejected') toast('Pengaturan publik tidak bisa dimuat: ' + pesan(results[2].reason), true);
       gambarRingkasan(); gambarMenu(); gambarPosts(); isiPengaturan();
@@ -196,11 +213,7 @@
     let savedCategories = [];
     if (settings.menu_categories) {
       try {
-        const parsed = JSON.parse(settings.menu_categories);
-        if (!Array.isArray(parsed) || parsed.some(category => typeof category !== 'string')) {
-          throw new Error('Format kategori tersimpan tidak valid.');
-        }
-        savedCategories = parsed.map(category => category.trim()).filter(Boolean);
+        savedCategories = parseMenuCategories(settings.menu_categories);
       } catch (error) {
         toast('Daftar kategori tidak bisa dibaca: ' + pesan(error), true);
       }
@@ -222,16 +235,52 @@
   }
 
   // ── Menu ───────────────────────────────────────────────
+  function renderCategoryChips(cats, selectedCategory, readOnlyMenu) {
+    const list = $('#menu-categories-list');
+    if (!list) return;
+    if (!cats.length) {
+      list.innerHTML = `<p class="small muted">${readOnlyMenu ? 'Belum ada kategori menu.' : 'Belum ada kategori. Klik “Tambah kategori” untuk menambahkan kategori baru.'}</p>`;
+      return;
+    }
+    const counts = new Map();
+    menu.forEach(item => {
+      const cat = String(item.kategori || '').trim();
+      if (cat) counts.set(cat, (counts.get(cat) || 0) + 1);
+    });
+    const allChip = `<button type="button" class="cat-chip-filter${selectedCategory === 'Semua' ? ' is-active' : ''}" data-cat-select="Semua"><span>Semua</span><small>${menu.length}</small></button>`;
+    const itemChips = cats.map(cat => {
+      const count = counts.get(cat) || 0;
+      const active = selectedCategory === cat;
+      const actions = readOnlyMenu ? '' : `<span class="cat-chip-actions">
+        <button type="button" class="cat-chip-icon" data-cat-act="edit" aria-label="Ubah kategori ${esc(cat)}" title="Ubah nama kategori"><svg class="ico"><use href="#i-edit"/></svg></button>
+        <button type="button" class="cat-chip-icon danger" data-cat-act="delete" aria-label="Hapus kategori ${esc(cat)}" title="Hapus kategori"><svg class="ico"><use href="#i-trash"/></svg></button>
+      </span>`;
+      return `<div class="cat-chip${active ? ' is-active' : ''}" data-category="${esc(cat)}">
+        <button type="button" class="cat-chip-select" data-cat-select="${esc(cat)}"><span>${esc(cat)}</span><small>${count}</small></button>
+        ${actions}
+      </div>`;
+    }).join('');
+    list.innerHTML = allChip + itemChips;
+  }
+
+  function openCategoryDialog(categoryName = '') {
+    editingCategory = categoryName;
+    $('#dlg-category-title').textContent = categoryName ? 'Ubah kategori menu' : 'Tambah kategori menu';
+    $('#category-save').textContent = categoryName ? 'Simpan kategori' : 'Tambah kategori';
+    $('#category-name').value = categoryName;
+    setErr($('#category-error'), '');
+    $('#dlg-category').showModal();
+  }
+
   function gambarMenu() {
     const q = $('#menu-q').value.trim().toLowerCase();
     const selCat = $('#menu-cat');
     const cats = menuCategories;
-    const pilih = selCat.value || 'Semua';
-    selCat.innerHTML = ['Semua', ...cats].map(c => `<option${c === pilih ? ' selected' : ''}>${esc(c)}</option>`).join('');
-    const katList = $('#kat-list');
-if (katList) katList.innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+    const pilih = selCat.value && (selCat.value === 'Semua' || cats.includes(selCat.value)) ? selCat.value : 'Semua';
+    selCat.innerHTML = ['Semua', ...cats].map(c => `<option value="${esc(c)}"${c === pilih ? ' selected' : ''}>${esc(c)}</option>`).join('');
     const readOnlyMenu = preview;
     $('#btn-menu-new').disabled = readOnlyMenu;
+    renderCategoryChips(cats, selCat.value, readOnlyMenu);
 
     const tampil = menu.filter(m => (selCat.value === 'Semua' || m.kategori === selCat.value) && (!q || (m.nama + ' ' + m.deskripsi).toLowerCase().includes(q)));
     if (!menu.length) {
@@ -242,9 +291,9 @@ if (katList) katList.innerHTML = cats.map(c => `<option value="${esc(c)}">`).joi
     }
     if (!tampil.length) { $('#menu-list').innerHTML = `<div class="card empty"><p>Tidak ada menu yang cocok.</p></div>`; return; }
 
-    const urut = [...new Set(menu.map(m => m.kategori))].filter(c => tampil.some(m => m.kategori === c));
+    const urut = [...new Set([...cats, ...menu.map(m => m.kategori)])].filter(c => tampil.some(m => m.kategori === c));
     $('#menu-list').innerHTML = urut.map(c => {
-      const warna = PH[cats.indexOf(c) % 3];
+      const warna = PH[Math.max(0, cats.indexOf(c)) % 3];
       const items = tampil.filter(m => m.kategori === c);
       return `<div class="group"><div class="group-head"><h2>${esc(c)}</h2><span class="count">${items.length} menu</span></div><div class="rows">${items.map(m => `
         <div class="row${m.tersedia ? '' : ' off'}" data-id="${m.id}">
@@ -260,28 +309,84 @@ if (katList) katList.innerHTML = cats.map(c => `<option value="${esc(c)}">`).joi
     }).join('');
   }
 
-  $('#btn-menu-new').addEventListener('click', () => { location.href = 'menu-editor.php'; });
+  $('#btn-menu-new').addEventListener('click', () => {
+    const selected = $('#menu-cat').value;
+    const query = selected && selected !== 'Semua' ? '?kategori=' + encodeURIComponent(selected) : '';
+    location.href = 'menu-editor.php' + query;
+  });
   $('#menu-q').addEventListener('input', gambarMenu);
   $('#menu-cat').addEventListener('change', gambarMenu);
-  $('#btn-category-new').addEventListener('click', () => {
-    $('#category-name').value = '';
-    setErr($('#category-error'), '');
-    $('#dlg-category').showModal();
+  $('#menu-categories-list').addEventListener('click', async e => {
+    const selectBtn = e.target.closest('[data-cat-select]');
+    if (selectBtn) {
+      $('#menu-cat').value = selectBtn.dataset.catSelect;
+      gambarMenu();
+      return;
+    }
+    if (preview) return;
+    const chip = e.target.closest('[data-category]');
+    const act = e.target.closest('[data-cat-act]')?.dataset.catAct;
+    if (!chip || !act) return;
+    const categoryName = chip.dataset.category;
+    if (act === 'edit') {
+      openCategoryDialog(categoryName);
+      return;
+    }
+    if (act === 'delete') {
+      const usedCount = menu.filter(item => String(item.kategori || '').trim() === categoryName).length;
+      if (usedCount > 0) {
+        toast(`Kategori "${categoryName}" masih dipakai ${usedCount} menu. Ubah atau hapus menu tersebut lebih dulu.`, true);
+        return;
+      }
+      if (!confirm('Hapus kategori "' + categoryName + '"?')) return;
+      const nextCategories = menuCategories.filter(cat => cat !== categoryName);
+      try {
+        const { error } = await sb.from('settings').upsert({
+          key: 'menu_categories',
+          value: JSON.stringify(nextCategories),
+        });
+        if (error) throw error;
+        menuCategories = nextCategories;
+        settings.menu_categories = JSON.stringify(nextCategories);
+        if ($('#menu-cat').value === categoryName) $('#menu-cat').value = 'Semua';
+        toast('Kategori dihapus.');
+        gambarMenu();
+      } catch (error) {
+        toast(pesan(error), true);
+      }
+    }
   });
+  $('#btn-category-new').addEventListener('click', () => openCategoryDialog(''));
   $('#form-category').addEventListener('submit', async e => {
     e.preventDefault();
     const name = $('#category-name').value.trim();
     if (!name) return setErr($('#category-error'), 'Nama kategori wajib diisi.');
     if (name.length > 40) return setErr($('#category-error'), 'Nama kategori maksimal 40 karakter.');
-    if (preview) return setErr($('#category-error'), 'Tambah kategori memerlukan koneksi Supabase.');
-    if (menuCategories.some(category => category.toLowerCase() === name.toLowerCase())) {
+    if (preview) return setErr($('#category-error'), 'Pengelolaan kategori memerlukan koneksi Supabase.');
+    if (editingCategory && name === editingCategory) {
+      $('#dlg-category').close();
+      return;
+    }
+    const duplicate = menuCategories.some(category =>
+      category.toLowerCase() === name.toLowerCase()
+      && (!editingCategory || category.toLowerCase() !== editingCategory.toLowerCase()));
+    if (duplicate) {
       return setErr($('#category-error'), 'Kategori tersebut sudah ada.');
     }
     const button = $('#category-save');
-    const nextCategories = [...menuCategories, name];
+    const nextCategories = editingCategory
+      ? [...new Set(menuCategories.map(category => (category === editingCategory ? name : category)))]
+      : [...menuCategories, name];
     button.disabled = true;
     setErr($('#category-error'), '');
     try {
+      if (editingCategory && menu.some(item => String(item.kategori || '').trim() === editingCategory)) {
+        const { error: updateMenuError } = await sb.from('menu_items').update({ kategori: name }).eq('kategori', editingCategory);
+        if (updateMenuError) throw updateMenuError;
+        menu.forEach(item => {
+          if (String(item.kategori || '').trim() === editingCategory) item.kategori = name;
+        });
+      }
       const { error } = await sb.from('settings').upsert({
         key: 'menu_categories',
         value: JSON.stringify(nextCategories),
@@ -289,8 +394,9 @@ if (katList) katList.innerHTML = cats.map(c => `<option value="${esc(c)}">`).joi
       if (error) throw error;
       menuCategories = nextCategories;
       settings.menu_categories = JSON.stringify(nextCategories);
+      if (editingCategory && $('#menu-cat').value === editingCategory) $('#menu-cat').value = name;
       $('#dlg-category').close();
-      toast('Kategori ditambahkan.');
+      toast(editingCategory ? 'Kategori diperbarui.' : 'Kategori ditambahkan.');
       gambarRingkasan();
       gambarMenu();
     } catch (error) {

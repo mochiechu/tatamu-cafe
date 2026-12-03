@@ -144,6 +144,34 @@ h3 { font: 400 1.15rem/1.25 var(--serif); }
 .post-pagination span { min-width: 120px; color: var(--muted); font-size: .85rem; text-align: center; }
 
 /* ---------- Daftar menu ---------- */
+.cat-panel { margin-bottom: 24px; display: grid; gap: 14px; padding: 18px 20px; }
+.cat-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cat-panel-head h2 { font-size: 1.15rem; }
+.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cat-chip-filter, .cat-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: .88rem;
+}
+.cat-chip-filter { cursor: pointer; font-weight: 500; transition: background .2s, border-color .2s; }
+.cat-chip-filter:hover { background: var(--soft); }
+.cat-chip-filter.is-active, .cat-chip.is-active { background: var(--pistachio); border-color: var(--pistachio); }
+.cat-chip { padding: 3px 6px 3px 12px; }
+.cat-chip-select { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font-weight: 500; cursor: pointer; }
+.cat-chip-filter small, .cat-chip-select small {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px;
+  padding: 0 6px; border-radius: 999px; background: rgba(42, 31, 26, .08); font-size: .75rem; font-weight: 600;
+}
+.cat-chip-actions { display: inline-flex; align-items: center; gap: 2px; margin-left: 2px; }
+.cat-chip-icon {
+  width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent;
+  display: grid; place-items: center; cursor: pointer; color: var(--muted); transition: background .2s, color .2s;
+}
+.cat-chip-icon .ico { width: .92em; height: .92em; }
+.cat-chip-icon:hover { background: rgba(42, 31, 26, .1); color: var(--ink); }
+.cat-chip-icon.danger:hover { background: rgba(180, 67, 47, .12); color: var(--danger); }
+.select-with-action { display: flex; gap: 8px; align-items: center; }
+.select-with-action select { flex: 1 1 auto; min-width: 0; }
+.select-with-action .btn { flex: none; white-space: nowrap; }
 .group { margin-bottom: 28px; }
 .group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .group-head .count { font-size: .8rem; color: var(--muted); }
