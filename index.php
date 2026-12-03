@@ -37,7 +37,7 @@
     <!-- Foto di halaman ini masih foto contoh. Ganti dengan foto Tatamu sendiri (lihat README). -->
     <header class="hero" id="home">
       <img class="photo hero-bg" data-photo fetchpriority="high" alt=""
-           src="assets/tatamu-background.jpg">
+           src="assets/tempat-tatamu.jpg">
       <div class="hero-shade"></div>
 
       <nav class="nav" aria-label="Navigasi utama">
@@ -125,7 +125,7 @@
         <article class="card">
           <div class="card-photo ph-latte">
             <img class="photo" data-photo loading="lazy" alt="Minuman"
-                 src="assets/tatamu-coffee.jpg">
+                 src="assets/tatamu-coffee.jpeg">
             <span class="tag">Favorit</span>
           </div>
           <div class="card-body">
