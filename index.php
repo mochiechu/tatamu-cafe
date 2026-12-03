@@ -125,7 +125,7 @@
         <article class="card">
           <div class="card-photo ph-latte">
             <img class="photo" data-photo loading="lazy" alt="Minuman"
-                 src="assets/tatamu-food.webp">
+                 src="assets/tatamu-minuman.webp">
             <span class="tag">Favorit</span>
           </div>
           <div class="card-body">
