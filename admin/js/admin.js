@@ -228,7 +228,8 @@
     const cats = menuCategories;
     const pilih = selCat.value || 'Semua';
     selCat.innerHTML = ['Semua', ...cats].map(c => `<option${c === pilih ? ' selected' : ''}>${esc(c)}</option>`).join('');
-    $('#kat-list').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+    const katList = $('#kat-list');
+if (katList) katList.innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
     const readOnlyMenu = preview;
     $('#btn-menu-new').disabled = readOnlyMenu;
 

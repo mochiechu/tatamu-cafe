@@ -37,7 +37,7 @@
     <!-- Foto di halaman ini masih foto contoh. Ganti dengan foto Tatamu sendiri (lihat README). -->
     <header class="hero" id="home">
       <img class="photo hero-bg" data-photo fetchpriority="high" alt=""
-           src="assets/tempat-tatamu.jpg">
+           src="assets/tatamu-background.webp">
       <div class="hero-shade"></div>
 
       <nav class="nav" aria-label="Navigasi utama">
@@ -98,7 +98,7 @@
 
         <div class="about-photo ph-latte">
           <img class="photo" data-photo loading="lazy" alt="Kopi yang sedang dituang"
-               src="assets/tatamu-gelato2.jpg">
+               src="assets/tatamu-gelato2.webp">
           <div class="chip">
             <span class="chip-dot"><svg class="ico"><use href="#i-coffee"/></svg></span>
             <div>
@@ -125,7 +125,7 @@
         <article class="card">
           <div class="card-photo ph-latte">
             <img class="photo" data-photo loading="lazy" alt="Minuman"
-                 src="assets/tatamu-coffee.jpg">
+                 src="assets/tatamu-food.webp">
             <span class="tag">Favorit</span>
           </div>
           <div class="card-body">
@@ -138,7 +138,7 @@
         <article class="card">
           <div class="card-photo ph-berry">
             <img class="photo" data-photo loading="lazy" alt="Gelato"
-                 src="assets/tatamu-gelato.jpg">
+                 src="assets/tatamu-gelato.webp">
           </div>
           <div class="card-body">
             <h3>Gelato</h3>
@@ -150,7 +150,7 @@
         <article class="card">
           <div class="card-photo ph-pistachio">
             <img class="photo" data-photo loading="lazy" alt="Makanan"
-                 src="assets/tatamu-makanan.jpeg">
+                 src="assets/tatamu-food.webp">
           </div>
           <div class="card-body">
             <h3>Makanan</h3>
@@ -164,7 +164,7 @@
     <!-- ============ KENAPA MAMPIR ============ -->
     <section class="block why">
       <img class="photo why-bg" data-photo loading="lazy" alt=""
-           src="assets/tempat4.jpeg">
+           src="assets/tempat4.webp">
 
       <div class="why-head">
         <h2>Kenapa Mampir</h2>
