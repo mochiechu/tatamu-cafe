@@ -37,7 +37,7 @@
     <!-- Foto di halaman ini masih foto contoh. Ganti dengan foto Tatamu sendiri (lihat README). -->
     <header class="hero" id="home">
       <img class="photo hero-bg" data-photo fetchpriority="high" alt=""
-           src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/cc54d896-37cc-467a-b91c-8aaee392ee33_3840w.webp">
+           src="assets/tatamu-background.jpg">
       <div class="hero-shade"></div>
 
       <nav class="nav" aria-label="Navigasi utama">
@@ -98,7 +98,7 @@
 
         <div class="about-photo ph-latte">
           <img class="photo" data-photo loading="lazy" alt="Kopi yang sedang dituang"
-               src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/6586e163-951e-453e-abaa-5e04803575da_1600w.webp">
+               src="assets/tatamu-gelato2.jpg">
           <div class="chip">
             <span class="chip-dot"><svg class="ico"><use href="#i-coffee"/></svg></span>
             <div>
@@ -125,7 +125,7 @@
         <article class="card">
           <div class="card-photo ph-latte">
             <img class="photo" data-photo loading="lazy" alt="Minuman"
-                 src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=1400&auto=format&fit=crop">
+                 src="assets/tatamu-coffee.jpg">
             <span class="tag">Favorit</span>
           </div>
           <div class="card-body">
@@ -138,7 +138,7 @@
         <article class="card">
           <div class="card-photo ph-berry">
             <img class="photo" data-photo loading="lazy" alt="Gelato"
-                 src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/5fe49f96-1c36-4800-8d69-bcddec308154_1600w.webp">
+                 src="assets/tatamu-gelato.jpg">
           </div>
           <div class="card-body">
             <h3>Gelato</h3>
@@ -150,7 +150,7 @@
         <article class="card">
           <div class="card-photo ph-pistachio">
             <img class="photo" data-photo loading="lazy" alt="Makanan"
-                 src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/ce305672-6da8-4c81-80b5-c3853afd35d1_800w.jpg">
+                 src="assets/tatamu-makanan.jpeg">
           </div>
           <div class="card-body">
             <h3>Makanan</h3>
@@ -164,7 +164,7 @@
     <!-- ============ KENAPA MAMPIR ============ -->
     <section class="block why">
       <img class="photo why-bg" data-photo loading="lazy" alt=""
-           src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/bbd5f95a-c6f8-4fdc-b784-5bc8291b4621_3840w.jpg">
+           src="assets/tempat4.jpeg">
 
       <div class="why-head">
         <h2>Kenapa Mampir</h2>
@@ -242,7 +242,7 @@
 
         <div class="tile t-map">
           <img class="photo" data-photo loading="lazy" alt=""
-               src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/ce305672-6da8-4c81-80b5-c3853afd35d1_3840w.jpg">
+               src="assets/tempat2-tatamu">
           <div class="map-shade"></div>
           <div class="map-card">
             <span class="icon-round dark"><svg class="ico"><use href="#i-pin"/></svg></span>
