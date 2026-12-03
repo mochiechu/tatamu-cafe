@@ -18,8 +18,8 @@ HALAMAN
 
 WAMP LOKAL
 Buka http://localhost/tatamu-php-supabase/admin/ untuk mencoba tampilan.
-Tanpa konfigurasi Supabase, pratinjau lokal mengizinkan mencoba fitur Blog. Artikel dan foto
-disimpan hanya di browser ini; menu dan pengaturan tetap hanya-lihat.
+Tanpa konfigurasi Supabase, halaman admin hanya pratinjau baca. Artikel/menu tidak bisa disimpan
+ke situs publik sebelum admin dan situs memakai konfigurasi project Supabase yang sama.
 
 SETUP SUPABASE
 1. Buat project di supabase.com.
@@ -41,18 +41,15 @@ SETUP SUPABASE
    sebelum @ pada email sampai username-nya diperbarui di menu Akun admin.
 
 Menu yang ditambah atau diedit dari admin disimpan ke tabel Supabase `menu_items`, yang juga
-dibaca situs publik. Jika tabel menu kosong, admin menampilkan daftar bawaan situs. Jika sebagian
-menu bawaan belum ada, tombol "Lengkapi menu bawaan" menambahkan hanya menu yang hilang tanpa
-mengubah menu tersimpan.
-Jika admin berada di dalam project situs, konfigurasi Supabase root dipakai bersama agar data
-admin dan publik tidak terpisah. Setelah menu mulai dikelola dari admin, mengosongkan menu juga
-mengosongkan menu situs publik (tidak kembali ke daftar bawaan).
+dibaca situs publik. Tidak ada daftar menu bawaan; menu kosong berarti halaman publik juga kosong.
+Untuk mengosongkan seluruh menu dan blog lama sebelum mulai ulang, jalankan
+`database/reset-menu-blog.sql` satu kali melalui SQL Editor Supabase.
+Admin dan situs publik harus memakai project Supabase yang sama agar perubahan tersinkron.
 Tambah atau ubah menu membuka halaman editor tersendiri, bukan dialog mengambang.
 
 Artikel yang ditulis dari admin disimpan ke tabel Supabase `posts`, yang juga dibaca situs publik.
-Jika belum ada artikel terbit, admin dan blog publik tetap menampilkan artikel bawaan. Tombol
-"Impor artikel publik" menambahkan artikel bawaan ke database tanpa menggandakan slug yang sudah
-terbit. Situs admin dan publik harus memakai project Supabase yang sama agar perubahan tersinkron.
+Hanya artikel dengan status Terbit yang tampil di Blog, halaman artikel, dan ringkasan Blog beranda.
+Draf hanya terlihat di admin.
 
 Editor artikel memiliki pilihan font dan ukuran, warna teks/sorotan, tebal/miring/garis bawah/coret,
 judul, perataan, daftar, tautan, foto sampul, pratinjau, draf, dan terbitkan.

@@ -9,28 +9,24 @@
   }
 
   if (window.tatamuFetch) {
-    const rows = await tatamuFetch('posts?select=*&slug=eq.' + encodeURIComponent(slug) + '&terbit=eq.true&limit=1');
-    if (rows && rows.length) {
-      renderPost(rows[0]);
+    try {
+      const rows = await tatamuFetch('posts?select=*&slug=eq.' + encodeURIComponent(slug) + '&terbit=eq.true&limit=1');
+      if (rows.length) {
+        renderPost(rows[0]);
+        return;
+      }
+    } catch (error) {
+      content.innerHTML = '<h1>Artikel belum dapat dimuat</h1><p class="lead">Silakan coba lagi nanti.</p>';
+      document.title = 'Artikel belum dapat dimuat — Tatamu Cafe & Gelato';
       return;
     }
   }
 
-  const fallback = document.getElementById('post-' + slug);
-  const article = fallback && fallback.content.querySelector('article');
-  if (article) {
-    content.replaceChildren(article.cloneNode(true));
-    const title = article.querySelector('h2')?.textContent || '';
-    prependCover(fallback.dataset.cover || '', title);
-    updateMetadata(title);
-    return;
-  }
   showNotFound();
 
   function renderPost(post) {
     content.innerHTML = window.tatamuRenderPost(post);
-    const fallback = document.getElementById('post-' + post.slug);
-    prependCover(post.foto || fallback?.dataset.cover || '', post.judul || 'Foto artikel');
+    prependCover(post.foto || '', post.judul || 'Foto artikel');
     updateMetadata(post.judul || '');
   }
 

@@ -17,7 +17,7 @@
       <a class="muted small" href="index.php#blog">← Kembali ke daftar artikel</a>
       <img src="<?= tatamu_url('assets/logo-tatamu-horizontal.webp') ?>" alt="TATAMU" width="150" height="40">
     </header>
-    <p class="msg warn preview-banner" id="preview-banner" hidden>Mode pratinjau WAMP: artikel dan foto tersimpan hanya di browser ini.</p>
+    <p class="msg warn preview-banner" id="preview-banner" hidden>Supabase perlu dikonfigurasi agar artikel yang ditulis dapat disimpan dan tampil di situs publik.</p>
     <section class="editor-layout">
       <div class="page-head">
         <div><h1 id="editor-title">Tulis artikel</h1><p>Atur isi, tampilan, foto, dan status artikel.</p></div>

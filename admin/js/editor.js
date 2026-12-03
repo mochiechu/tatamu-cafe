@@ -5,7 +5,6 @@
   const local = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
   const configured = !!(cfg.url && cfg.anonKey && !/YOUR-PROJECT|YOUR_SUPABASE|PLACEHOLDER/i.test(cfg.url + ' ' + cfg.anonKey));
   const preview = local && (!configured || !window.supabase);
-  const storageKey = 'tatamu-admin-preview-posts';
   const editor = $('#post-content');
   const postId = new URLSearchParams(location.search).get('id');
   let supabase = null, post = null, coverPhoto = '', savedRange = null, toastTimer, slugManual = false;
@@ -26,24 +25,6 @@
   const slugify = value => String(value).toLowerCase().normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '').slice(0, 80);
-
-  function readLocalPosts() {
-    let raw;
-    try { raw = localStorage.getItem(storageKey); }
-    catch (error) { throw new Error('Gagal membaca artikel lokal: ' + errorMessage(error)); }
-    if (!raw) return [];
-    try {
-      const posts = JSON.parse(raw);
-      if (!Array.isArray(posts)) throw new Error('Format artikel lokal tidak valid.');
-      return posts;
-    } catch (error) {
-      throw new Error('Data artikel lokal rusak: ' + errorMessage(error));
-    }
-  }
-  function writeLocalPosts(posts) {
-    try { localStorage.setItem(storageKey, JSON.stringify(posts)); }
-    catch (error) { throw new Error('Gagal menyimpan artikel lokal: ' + errorMessage(error)); }
-  }
 
   async function shrinkImage(file, max = 1400) {
     if (!/^image\//.test(file.type)) throw new Error('File harus berupa gambar.');
@@ -146,15 +127,9 @@
     if (preview) {
       document.body.classList.add('preview-mode');
       $('#preview-banner').hidden = false;
-      try {
-        const posts = readLocalPosts();
-        const selected = postId ? posts.find(item => String(item.id) === postId) : null;
-        if (postId && !selected) throw new Error('Artikel lokal tidak ditemukan.');
-        fillForm(selected || null);
-      } catch (error) {
-        showError(errorMessage(error));
-        fillForm(null);
-      }
+      $('#editor-title').textContent = 'Supabase belum dikonfigurasi';
+      $('#form-post').querySelectorAll('input, select, button').forEach(element => { element.disabled = true; });
+      editor.contentEditable = 'false';
       return;
     }
     if (!configured || !window.supabase) {
@@ -269,6 +244,7 @@
     if (!slug) return showError('Alamat artikel (slug) tidak valid.');
     const content = window.tatamuSanitizeArticleHtml(editor.innerHTML);
     if (!content.trim()) return showError('Isi artikel belum diisi.');
+    if (preview) return showError('Supabase harus dikonfigurasi agar artikel tersimpan dan tampil di situs publik.');
     const row = {
       judul: title,
       slug,
@@ -283,18 +259,9 @@
     const saveButton = $('#save-post');
     saveButton.disabled = true;
     try {
-      if (preview) {
-        const posts = readLocalPosts();
-        const existing = posts.find(item => post && item.id === post.id);
-        const saved = { ...row, id: post ? post.id : Date.now(), created_at: existing ? existing.created_at : new Date().toISOString() };
-        const next = post ? posts.map(item => item.id === post.id ? saved : item) : [saved, ...posts];
-        if (next.some(item => item.id !== saved.id && item.slug === slug)) throw new Error('Slug sudah dipakai artikel lain.');
-        writeLocalPosts(next);
-      } else {
-        const query = supabase.from('posts');
-        const { error } = post ? await query.update(row).eq('id', post.id) : await query.insert(row);
-        if (error) throw error;
-      }
+      const query = supabase.from('posts');
+      const { error } = post ? await query.update(row).eq('id', post.id) : await query.insert(row);
+      if (error) throw error;
       location.replace('index.php#blog');
     } catch (error) {
       showError(/duplicate|unique/i.test(error.message || '')

@@ -1,133 +1,5 @@
-// ── DAFTAR MENU — ISI DI SINI ───────────────────────────
-// Cukup ubah / tambah / hapus baris di MENU. Satu menu = satu { ... },
-//   kategori : nama kelompok (bebas, tab otomatis dibuat dari sini)
-//   nama     : nama menu
-//   desk     : deskripsi singkat (boleh dikosongkan: '')
-//   harga    : angka dalam rupiah, mis. 25000. Untuk menu panas/dingin, ini harga HOT.
-//   ice      : harga ICE (0 kalau tidak ada). Kalau harga & ice sama-sama terisi tampil "Hot ... · Ice ..."
-//   foto     : alamat foto, mis. 'assets/photos/latte.jpg' (kosongkan '' kalau belum ada)
-//   tag      : label kecil, mis. 'Favorit', 'Baru' (boleh '')
-// Urutan kategori mengikuti urutan pertama kali muncul di daftar ini.
-// CATATAN: kalau admin panel (folder tatamu-admin) sudah dipakai dan ada menu aktif di database,
-// daftar dari database yang tampil; daftar di bawah ini jadi cadangan.
-const MENU = [
-  { kategori: 'Coffee', nama: 'Affogato', desk: '', harga: 0, ice: 18000, foto: '', tag: '' },
-  { kategori: 'Coffee', nama: 'Americano', desk: '', harga: 15000, ice: 18000, foto: '', tag: '' },
-  { kategori: 'Coffee', nama: 'Berry Aerocano', desk: '', harga: 0, ice: 26000, foto: '', tag: '' },
-  { kategori: 'Coffee', nama: 'Cappuccino', desk: '', harga: 20000, ice: 22000, foto: '', tag: '' },
-  { kategori: 'Coffee', nama: 'Coffee Latte', desk: '', harga: 22000, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Coffee', nama: 'Freezepresso', desk: '', harga: 0, ice: 25000, foto: '', tag: '' },
-  { kategori: 'Coffee', nama: 'Magic', desk: 'Hanya panas', harga: 24000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Coffee', nama: 'Moccachino', desk: '', harga: 24000, ice: 25000, foto: '', tag: '' },
-
-  { kategori: 'Manual Brew', nama: 'V. Drip Coffee', desk: '', harga: 19000, ice: 21000, foto: '', tag: '' },
-  { kategori: 'Manual Brew', nama: 'V60 Tatamu Specialty', desk: '', harga: 25000, ice: 27000, foto: '', tag: '' },
-  { kategori: 'Manual Brew', nama: 'Kopi Tubruk', desk: 'Hanya panas', harga: 15000, ice: 0, foto: '', tag: '' },
-
-  { kategori: 'Coffee Milk', nama: 'Butterscotch', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Coffee Milk', nama: 'Caramel', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Coffee Milk', nama: 'Hazelnut', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Coffee Milk', nama: 'Irish Cream', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Coffee Milk', nama: 'Palm Sugar', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Coffee Milk', nama: 'Rumme', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Coffee Milk', nama: 'Tiramisu', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Coffee Milk', nama: 'Vanilla', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-
-  { kategori: 'Tea', nama: 'Black Tea', desk: '', harga: 14000, ice: 16000, foto: '', tag: '' },
-  { kategori: 'Tea', nama: 'Green Tea', desk: '', harga: 15000, ice: 16000, foto: '', tag: '' },
-  { kategori: 'Tea', nama: 'Honey Ginger Tea', desk: '', harga: 15000, ice: 17000, foto: '', tag: '' },
-  { kategori: 'Tea', nama: 'Lemon Tea', desk: '', harga: 15000, ice: 20000, foto: '', tag: '' },
-  { kategori: 'Tea', nama: 'Lychee Tea', desk: '', harga: 15000, ice: 20000, foto: '', tag: '' },
-  { kategori: 'Tea', nama: 'Peach Tea', desk: '', harga: 0, ice: 20000, foto: '', tag: '' },
-  { kategori: 'Tea', nama: 'Strawberry Tea', desk: '', harga: 15000, ice: 20000, foto: '', tag: '' },
-  { kategori: 'Tea', nama: 'Wedang Uwuh', desk: 'Hanya panas', harga: 16000, ice: 0, foto: '', tag: '' },
-
-  { kategori: 'Latte', nama: 'Avocado', desk: '', harga: 0, ice: 26000, foto: '', tag: '' },
-  { kategori: 'Latte', nama: 'Chocolate', desk: '', harga: 24000, ice: 26000, foto: '', tag: '' },
-  { kategori: 'Latte', nama: 'Green Tea Latte', desk: '', harga: 0, ice: 26000, foto: '', tag: '' },
-  { kategori: 'Latte', nama: 'Matcha', desk: '', harga: 24000, ice: 26000, foto: '', tag: '' },
-  { kategori: 'Latte', nama: 'Red Velvet', desk: '', harga: 24000, ice: 26000, foto: '', tag: '' },
-  { kategori: 'Latte', nama: 'Taro', desk: '', harga: 24000, ice: 26000, foto: '', tag: '' },
-  { kategori: 'Latte', nama: 'Thai Tea', desk: '', harga: 0, ice: 26000, foto: '', tag: '' },
-
-  { kategori: 'Juice & Smoothie', nama: 'Banana Smoothie', desk: '', harga: 0, ice: 21000, foto: '', tag: '' },
-  { kategori: 'Juice & Smoothie', nama: 'Strawberry Smoothie', desk: '', harga: 0, ice: 21000, foto: '', tag: '' },
-  { kategori: 'Juice & Smoothie', nama: 'Honeydew Melon', desk: '', harga: 0, ice: 21000, foto: '', tag: '' },
-  { kategori: 'Juice & Smoothie', nama: 'Watermelon', desk: '', harga: 0, ice: 21000, foto: '', tag: '' },
-
-  { kategori: 'Cream & Signature', nama: 'Milkshake Vanilla Brule', desk: '', harga: 0, ice: 27000, foto: '', tag: '' },
-  { kategori: 'Cream & Signature', nama: 'Cappuccino Float', desk: '', harga: 0, ice: 27000, foto: '', tag: '' },
-  { kategori: 'Cream & Signature', nama: 'Chocolate Signature', desk: '', harga: 0, ice: 28000, foto: '', tag: '' },
-  { kategori: 'Cream & Signature', nama: 'Frappe Rumme Regal', desk: '', harga: 0, ice: 29000, foto: '', tag: '' },
-  { kategori: 'Cream & Signature', nama: 'Frappe Tiramisu', desk: '', harga: 0, ice: 29000, foto: '', tag: '' },
-  { kategori: 'Cream & Signature', nama: 'Tatamu Creamy Coffee', desk: '', harga: 0, ice: 29000, foto: '', tag: 'Rekomendasi' },
-  { kategori: 'Cream & Signature', nama: 'Caramel Macchiato', desk: '', harga: 0, ice: 30000, foto: '', tag: 'Rekomendasi' },
-  { kategori: 'Cream & Signature', nama: 'Cream & Lotus Biscoff', desk: '', harga: 0, ice: 30000, foto: '', tag: 'Rekomendasi' },
-  { kategori: 'Cream & Signature', nama: 'Mont Blanc', desk: '', harga: 0, ice: 32000, foto: '', tag: 'Rekomendasi' },
-  { kategori: 'Cream & Signature', nama: 'Coffee Butter', desk: 'Hanya panas', harga: 24000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Cream & Signature', nama: 'Chocolate Butter', desk: 'Hanya panas', harga: 24000, ice: 0, foto: '', tag: '' },
-
-  { kategori: 'Signature Mocktail', nama: 'Coff-Mock', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Signature Mocktail', nama: 'Pina Colada', desk: '', harga: 0, ice: 24000, foto: '', tag: '' },
-  { kategori: 'Signature Mocktail', nama: 'Paradise Garden', desk: '', harga: 0, ice: 25000, foto: '', tag: '' },
-  { kategori: 'Signature Mocktail', nama: 'Refreshing Peach Pea', desk: '', harga: 0, ice: 25000, foto: '', tag: '' },
-  { kategori: 'Signature Mocktail', nama: 'Sunrise Margarita', desk: '', harga: 0, ice: 25000, foto: '', tag: '' },
-  { kategori: 'Signature Mocktail', nama: 'Blue Island', desk: '', harga: 0, ice: 26000, foto: '', tag: '' },
-  { kategori: 'Signature Mocktail', nama: 'Lycheeberry', desk: '', harga: 0, ice: 26000, foto: '', tag: 'Rekomendasi' },
-  { kategori: 'Signature Mocktail', nama: 'Poke Blast', desk: '', harga: 0, ice: 34000, foto: '', tag: '' },
-
-  { kategori: 'Squash', nama: 'Strawberry Squash', desk: '', harga: 0, ice: 22000, foto: '', tag: '' },
-  { kategori: 'Squash', nama: 'Lemon Squash', desk: '', harga: 0, ice: 22000, foto: '', tag: '' },
-  { kategori: 'Squash', nama: 'Lychee Squash', desk: '', harga: 0, ice: 22000, foto: '', tag: '' },
-  { kategori: 'Squash', nama: 'Peach Squash', desk: '', harga: 0, ice: 22000, foto: '', tag: '' },
-
-  { kategori: 'Add On', nama: 'Ice Cream Vanilla 1 Scoop', desk: '', harga: 4000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Add On', nama: 'Whipped Cream', desk: '', harga: 4000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Add On', nama: 'Popping Boba', desk: '', harga: 4000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Add On', nama: 'Extra Shot', desk: 'Tambahan untuk menu kopi', harga: 5000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Add On', nama: 'Extra Egg', desk: 'Tambahan untuk menu makanan', harga: 5000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Add On', nama: 'Extra Rice', desk: 'Tambahan untuk menu makanan', harga: 6000, ice: 0, foto: '', tag: '' },
-
-  { kategori: 'Appetizers', nama: 'French Fries', desk: '', harga: 16000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Tempe Mendoan (5)', desk: '', harga: 16000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Onion Rings', desk: '', harga: 16000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Cireng (6)', desk: '', harga: 16000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Geblek (6)', desk: '', harga: 16000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Dimsum Siomay (3)', desk: '', harga: 17000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Dimsum Hakau (3)', desk: '', harga: 17000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Dimsum Siomay Special', desk: '', harga: 24000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Omelette Mie (3)', desk: '', harga: 17000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Jamur Crispy', desk: '', harga: 17000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Pisang Crispy (6)', desk: '', harga: 20000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Mix Platter', desk: '', harga: 22000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Rempah Chicken Wings (3)', desk: '', harga: 32000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Roti Crispy (3)', desk: '', harga: 17000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Churros (5)', desk: '', harga: 18000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Roti Bakar', desk: '', harga: 18000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Appetizers', nama: 'Waffle', desk: '', harga: 22000, ice: 0, foto: '', tag: '' },
-
-  { kategori: 'Main Course', nama: 'Javanese Fried Rice', desk: '', harga: 25000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Asian Fried Rice', desk: '', harga: 27000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Tatamu Fried Rice', desk: '', harga: 30000, ice: 0, foto: '', tag: 'Rekomendasi' },
-  { kategori: 'Main Course', nama: 'Javanese Fried Noodle', desk: '', harga: 25000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Asian Fried Noodle', desk: '', harga: 27000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Tatamu Fried Noodle', desk: '', harga: 30000, ice: 0, foto: '', tag: 'Rekomendasi' },
-  { kategori: 'Main Course', nama: 'Rice Bowl Beef', desk: 'Pilihan saus: BBQ / Blackpepper / Teriyaki', harga: 30000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Rice Bowl Chicken', desk: 'Pilihan saus: BBQ / Blackpepper / Teriyaki', harga: 26000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Rice Bowl Chicken Katsu', desk: 'Pedas', harga: 27000, ice: 0, foto: '', tag: 'Pedas' },
-  { kategori: 'Main Course', nama: 'Spaghetti Bolognese', desk: '', harga: 27000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Spaghetti Carbonara', desk: '', harga: 27000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Spaghetti Aglio Olio', desk: 'Pedas', harga: 27000, ice: 0, foto: '', tag: 'Pedas' },
-  { kategori: 'Main Course', nama: 'Chicken Steak', desk: '', harga: 32000, ice: 0, foto: '', tag: 'Rekomendasi' },
-  { kategori: 'Main Course', nama: 'Tom Yum', desk: 'Pedas', harga: 32000, ice: 0, foto: '', tag: 'Pedas' },
-  { kategori: 'Main Course', nama: 'Tenderloin Steak', desk: '', harga: 112000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Sirloin Steak', desk: '', harga: 112000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Rib Eye', desk: '', harga: 112000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Chicken Satay', desk: '', harga: 31000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Ayam Geprek', desk: 'Pedas', harga: 28000, ice: 0, foto: '', tag: 'Rekomendasi' },
-  { kategori: 'Main Course', nama: 'Magelangan', desk: '', harga: 30000, ice: 0, foto: '', tag: '' },
-  { kategori: 'Main Course', nama: 'Mie Godhog Spesial', desk: '', harga: 30000, ice: 0, foto: '', tag: 'Rekomendasi' },
-];
+// Public menu is managed from the admin panel.
+const MENU = [];
 
 // Warna & ikon per kategori (opsional, kategori baru otomatis dapat warna bergantian)
 const GAYA = {
@@ -209,6 +81,8 @@ const CADANGAN = [['ph-latte','i-coffee'],['ph-berry','i-gelato'],['ph-pistachio
       sec.hidden = n === 0; ada += n;
     });
     empty.hidden = ada > 0;
+    if (!ada && data.length) empty.textContent = 'Menu tidak ditemukan. Coba kata lain.';
+    else if (!data.length) empty.textContent = 'Belum ada menu yang ditampilkan.';
   }
 
   tabs.addEventListener('click', e => {
@@ -221,21 +95,15 @@ const CADANGAN = [['ph-latte','i-coffee'],['ph-berry','i-gelato'],['ph-pistachio
 
   build();
 
-  // Menu bawaan hanya dipakai sebelum admin mulai mengelola daftar.
   if (window.tatamuFetch) {
-    tatamuFetch('menu_items?select=*&tersedia=eq.true&order=urutan.asc,id.asc').then(rows => {
-      if (!rows) return;
-      if (rows.length) {
+    tatamuFetch('menu_items?select=*&tersedia=eq.true&order=urutan.asc,id.asc')
+      .then(rows => {
         data = rows.map(r => ({ kategori: r.kategori, nama: r.nama, desk: r.deskripsi || '', harga: r.harga || 0, ice: r.harga_ice || 0, foto: r.foto || '', tag: r.tag || '' }));
         build();
-        return;
-      }
-      return tatamuFetch('settings?select=key,value&key=eq.menu_managed').then(settings => {
-        if (!settings || settings[0]?.value !== 'true') return;
-        data = [];
-        build();
-        empty.textContent = 'Belum ada menu yang ditampilkan.';
+      })
+      .catch(() => {
+        empty.hidden = false;
+        empty.textContent = 'Menu belum dapat dimuat. Silakan coba lagi nanti.';
       });
-    });
   }
 })();

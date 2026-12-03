@@ -47,7 +47,6 @@
           <p class="lead">Memuat artikel…</p>
         </div>
       </section>
-      <?php require __DIR__ . '/includes/blog-fallback-articles.php'; ?>
     </main>
 
     <footer class="footer">

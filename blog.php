@@ -57,58 +57,16 @@
       <section class="block inset page-title">
         <span class="kicker">Blog</span>
         <h1>Cerita dari Tatamu</h1>
-        <p class="lead">Tips, info menu, dan cerita seputar kafe. Artikel baru akan muncul di sini.</p>
+        <p class="lead">Cerita dan kabar terbaru dari Tatamu.</p>
       </section>
 
-      <!-- Tambah artikel: salin satu kartu dan satu template, ganti isinya. -->
       <section class="block-sm inset" id="daftar">
       <div class="blog-filter-bar">
         <label class="blog-filter-field"><span>Kategori artikel</span><select id="blog-category-filter"><option value="">Semua kategori</option></select></label>
         <p id="blog-filter-status" aria-live="polite"></p>
       </div>
-      <div class="cards">
-        <a class="card post-card" href="<?= tatamu_url('artikel.php?slug=wfc') ?>" data-post="post-wfc">
-          <div class="card-photo ph-pistachio">
-            <img class="photo" data-photo loading="lazy" alt="Meja kerja di Tatamu"
-                 src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/ce305672-6da8-4c81-80b5-c3853afd35d1_800w.jpg">
-            <span class="tag">Workspace</span>
-          </div>
-          <div class="card-body">
-            <h3>Work from cafe di Purworejo: kenapa Tatamu enak untuk kerja dan belajar</h3>
-            <p>Indoor ber-AC atau outdoor? Ini cara memilih tempat duduk sesuai kebutuhanmu.</p>
-            <div class="card-foot"><span>3 menit baca</span><span class="read">Baca artikel</span></div>
-          </div>
-        </a>
-
-        <a class="card post-card" href="<?= tatamu_url('artikel.php?slug=gelato') ?>" data-post="post-gelato">
-          <div class="card-photo ph-berry">
-            <img class="photo" data-photo loading="lazy" alt="Gelato"
-                 src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/5fe49f96-1c36-4800-8d69-bcddec308154_1600w.webp">
-            <span class="tag">Gelato</span>
-          </div>
-          <div class="card-body">
-            <h3>Gelato homemade Tatamu: satu scoop untuk jeda manis</h3>
-            <p>Kenapa gelato jadi andalan di sini, dan pasangan minuman yang pas untuknya.</p>
-            <div class="card-foot"><span>2 menit baca</span><span class="read">Baca artikel</span></div>
-          </div>
-        </a>
-
-        <a class="card post-card" href="<?= tatamu_url('artikel.php?slug=menu') ?>" data-post="post-menu">
-          <div class="card-photo ph-latte">
-            <img class="photo" data-photo loading="lazy" alt="Menu Tatamu"
-                 src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/0acbf0ca-a573-48bb-8153-e1d57e4604ce_1600w.webp">
-            <span class="tag">Menu</span>
-          </div>
-          <div class="card-body">
-            <h3>Menu yang sering dipesan: dari frappe tiramisu sampai nasi goreng tatamu</h3>
-            <p>Panduan singkat buat yang baru pertama kali datang dan bingung mau pesan apa.</p>
-            <div class="card-foot"><span>3 menit baca</span><span class="read">Baca artikel</span></div>
-          </div>
-        </a>
-      </div>
-      <p class="blog-empty" id="blog-empty" hidden>Tidak ada artikel dalam kategori ini.</p>
-
-      <?php require __DIR__ . '/includes/blog-fallback-articles.php'; ?>
+      <div class="cards"></div>
+      <p class="blog-empty" id="blog-empty" hidden>Belum ada artikel yang diterbitkan.</p>
       </section>
     </main>
 

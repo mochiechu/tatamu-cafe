@@ -68,7 +68,7 @@
           </label>
         </div>
         <div id="menu-list"></div>
-        <p class="menu-empty" id="menu-empty" hidden>Menu tidak ditemukan. Coba kata lain.</p>
+        <p class="menu-empty" id="menu-empty" hidden>Belum ada menu yang ditampilkan.</p>
         <p class="menu-note">Daftar menu lengkap bisa ditanyakan lewat <a class="text-link" href="#" data-wa target="_blank" rel="noopener">WhatsApp</a> atau dilihat di <a class="text-link" href="https://www.instagram.com/tatamu.cafe/" target="_blank" rel="noopener">Instagram</a>.</p>
       </section>
     </main>

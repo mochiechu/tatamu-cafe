@@ -3,16 +3,14 @@
   const c = window.TATAMU_CONFIG || {};
   const siap = !!(c.url && c.anonKey);
 
-  // Ambil data publik (hanya baca). Mengembalikan null kalau belum disetel / gagal,
-  // supaya situs tetap tampil memakai isi bawaan.
+  // Ambil data publik (hanya baca); callers surface failures instead of showing stale content.
   window.tatamuFetch = async function (path) {
-    if (!siap) return null;
-    try {
-      const r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/' + path, {
-        headers: { apikey: c.anonKey, Authorization: 'Bearer ' + c.anonKey },
-      });
-      return r.ok ? await r.json() : null;
-    } catch (e) { return null; }
+    if (!siap) throw new Error('Supabase belum dikonfigurasi.');
+    const r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/' + path, {
+      headers: { apikey: c.anonKey, Authorization: 'Bearer ' + c.anonKey },
+    });
+    if (!r.ok) throw new Error('Permintaan data Supabase gagal (' + r.status + ').');
+    return r.json();
   };
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));

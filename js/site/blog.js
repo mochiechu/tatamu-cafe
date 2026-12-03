@@ -1,11 +1,12 @@
-// Blog dari database: artikel terbit menggantikan daftar bawaan. Daftar bawaan hanya
-// dipakai sebelum admin mulai mengelola artikel.
+// Public articles are managed from the admin panel.
 (function () {
   const box = document.querySelector('#daftar .cards');
-  if (!box) return;
+  const teaser = document.querySelector('#blog .teaser');
+  if (!box && !teaser) return;
   const categoryFilter = document.getElementById('blog-category-filter');
   const filterStatus = document.getElementById('blog-filter-status');
   const emptyMessage = document.getElementById('blog-empty');
+  const teaserEmpty = document.getElementById('blog-teaser-empty');
   const PH = ['ph-pistachio', 'ph-berry', 'ph-latte'];
   const esc = window.tatamuEsc;
 
@@ -14,7 +15,7 @@
   }
 
   function applyCategoryFilter() {
-    if (!categoryFilter) return;
+    if (!categoryFilter || !box) return;
     const cards = [...box.querySelectorAll('[data-post]')];
     const selected = categoryFilter.value.toLocaleLowerCase();
     let visible = 0;
@@ -24,11 +25,16 @@
       if (matches) visible++;
     });
     if (filterStatus) filterStatus.textContent = visible + ' artikel';
-    if (emptyMessage) emptyMessage.hidden = visible > 0;
+    if (emptyMessage) {
+      emptyMessage.hidden = visible > 0;
+      if (!visible) emptyMessage.textContent = cards.length
+        ? 'Tidak ada artikel dalam kategori ini.'
+        : 'Belum ada artikel yang diterbitkan.';
+    }
   }
 
   function updateCategories() {
-    if (!categoryFilter) return;
+    if (!categoryFilter || !box) return;
     const selected = categoryFilter.value;
     const categories = [...new Set([...box.querySelectorAll('[data-post]')]
       .map(categoryOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
@@ -43,11 +49,7 @@
   if (!window.tatamuFetch) return;
 
   tatamuFetch('posts?select=*&terbit=eq.true&order=created_at.desc').then(rows => {
-    if (!rows || !rows.length) return;
-    const wrap = box.parentNode;
-    wrap.querySelectorAll(':scope > template').forEach(t => t.remove());
-
-    box.innerHTML = rows.map((p, i) => `
+    if (box) box.innerHTML = rows.map((p, i) => `
       <a class="card post-card" href="artikel.php?slug=${encodeURIComponent(p.slug)}" data-post="post-${esc(p.slug)}" data-category="${esc(p.kategori || '')}">
         <div class="card-photo ${PH[i % 3]}">
           ${p.foto ? `<img class="photo" data-photo loading="lazy" alt="${esc(p.judul)}" src="${esc(p.foto)}" onerror="this.classList.add('is-broken')">` : ''}
@@ -60,13 +62,22 @@
         </div>
       </a>`).join('');
 
-    rows.forEach(p => {
-      const t = document.createElement('template');
-      t.id = 'post-' + p.slug;
-      t.innerHTML = window.tatamuRenderPost(p);
-      wrap.appendChild(t);
-    });
+    if (teaser) teaser.innerHTML = rows.slice(0, 3).map((post, index) => `
+      <a class="teaser-item" href="artikel.php?slug=${encodeURIComponent(post.slug)}">
+        <span class="teaser-thumb ${PH[index % PH.length]}">
+          ${post.foto ? `<img class="photo" loading="lazy" alt="" src="${esc(post.foto)}">` : ''}
+        </span>
+        <span class="teaser-text"><small>${esc(post.kategori || 'Blog')}</small><b>${esc(post.judul)}</b></span>
+        <svg class="ico"><use href="#i-arrow"/></svg>
+      </a>`).join('');
+    if (teaserEmpty) teaserEmpty.hidden = rows.length > 0;
     updateCategories();
-
+  }).catch(() => {
+    if (filterStatus) filterStatus.textContent = 'Artikel belum dapat dimuat. Silakan coba lagi nanti.';
+    if (emptyMessage) {
+      emptyMessage.hidden = false;
+      emptyMessage.textContent = 'Artikel belum dapat dimuat. Silakan coba lagi nanti.';
+    }
+    if (teaserEmpty) teaserEmpty.textContent = 'Artikel belum dapat dimuat. Silakan coba lagi nanti.';
   });
 })();

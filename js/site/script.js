@@ -34,6 +34,8 @@ function pasangWA() {
     a.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent('Halo Tatamu, saya mau tanya.');
     a.target = '_blank';
     a.rel = 'noopener';
+  }).catch(error => {
+    console.error('Pengaturan situs tidak dapat dimuat dari Supabase.', error);
   });
 }
 pasangWA();
@@ -68,5 +70,7 @@ if (window.tatamuFetch) {
     if (s.jam_tutup !== undefined && !isNaN(Number(s.jam_tutup))) TUTUP = Number(s.jam_tutup);
     pasangWA();
     updateStatus();
+  }).catch(error => {
+    console.error('Pengaturan situs tidak dapat dimuat dari Supabase.', error);
   });
 }

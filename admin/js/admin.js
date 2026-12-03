@@ -14,181 +14,17 @@
     if (i > 0) return 'Ice ' + rp(i);
     return h > 0 ? rp(h) : null;
   };
-  const PREVIEW_POSTS_KEY = 'tatamu-admin-preview-posts';
   const LOCAL_SITE = isLocal ? new URL('../', location.href).href.replace(/\/+$/, '') : '';
   const SITE = (cfg.siteUrl && /^https?:\/\//i.test(cfg.siteUrl) ? cfg.siteUrl : LOCAL_SITE).replace(/\/+$/, '');
   const PH = ['ph-latte', 'ph-berry', 'ph-pistachio'];
   const ICON = {};
-  const menuKey = (category, name) => String(category || '').trim().toLowerCase() + '\u0000' + String(name || '').trim().toLowerCase();
-  const menuDefaultsMissing = items => {
-    const saved = new Set(items.map(item => menuKey(item.kategori, item.nama)));
-    return MENU_BAWAAN.filter(item => !saved.has(menuKey(item[0], item[1])));
-  };
-
-  // Daftar menu Tatamu (dari foto menu) — untuk tombol "Impor menu bawaan".
-  const MENU_BAWAAN = [
-    ["Coffee", "Affogato", "", "", 0, 18000],
-    ["Coffee", "Americano", "", "", 15000, 18000],
-    ["Coffee", "Berry Aerocano", "", "", 0, 26000],
-    ["Coffee", "Cappuccino", "", "", 20000, 22000],
-    ["Coffee", "Coffee Latte", "", "", 22000, 24000],
-    ["Coffee", "Freezepresso", "", "", 0, 25000],
-    ["Coffee", "Magic", "Hanya panas", "", 24000, 0],
-    ["Coffee", "Moccachino", "", "", 24000, 25000],
-    ["Manual Brew", "V. Drip Coffee", "", "", 19000, 21000],
-    ["Manual Brew", "V60 Tatamu Specialty", "", "", 25000, 27000],
-    ["Manual Brew", "Kopi Tubruk", "Hanya panas", "", 15000, 0],
-    ["Coffee Milk", "Butterscotch", "", "", 0, 24000],
-    ["Coffee Milk", "Caramel", "", "", 0, 24000],
-    ["Coffee Milk", "Hazelnut", "", "", 0, 24000],
-    ["Coffee Milk", "Irish Cream", "", "", 0, 24000],
-    ["Coffee Milk", "Palm Sugar", "", "", 0, 24000],
-    ["Coffee Milk", "Rumme", "", "", 0, 24000],
-    ["Coffee Milk", "Tiramisu", "", "", 0, 24000],
-    ["Coffee Milk", "Vanilla", "", "", 0, 24000],
-    ["Tea", "Black Tea", "", "", 14000, 16000],
-    ["Tea", "Green Tea", "", "", 15000, 16000],
-    ["Tea", "Honey Ginger Tea", "", "", 15000, 17000],
-    ["Tea", "Lemon Tea", "", "", 15000, 20000],
-    ["Tea", "Lychee Tea", "", "", 15000, 20000],
-    ["Tea", "Peach Tea", "", "", 0, 20000],
-    ["Tea", "Strawberry Tea", "", "", 15000, 20000],
-    ["Tea", "Wedang Uwuh", "Hanya panas", "", 16000, 0],
-    ["Latte", "Avocado", "", "", 0, 26000],
-    ["Latte", "Chocolate", "", "", 24000, 26000],
-    ["Latte", "Green Tea Latte", "", "", 0, 26000],
-    ["Latte", "Matcha", "", "", 24000, 26000],
-    ["Latte", "Red Velvet", "", "", 24000, 26000],
-    ["Latte", "Taro", "", "", 24000, 26000],
-    ["Latte", "Thai Tea", "", "", 0, 26000],
-    ["Juice & Smoothie", "Banana Smoothie", "", "", 0, 21000],
-    ["Juice & Smoothie", "Strawberry Smoothie", "", "", 0, 21000],
-    ["Juice & Smoothie", "Honeydew Melon", "", "", 0, 21000],
-    ["Juice & Smoothie", "Watermelon", "", "", 0, 21000],
-    ["Cream & Signature", "Milkshake Vanilla Brule", "", "", 0, 27000],
-    ["Cream & Signature", "Cappuccino Float", "", "", 0, 27000],
-    ["Cream & Signature", "Chocolate Signature", "", "", 0, 28000],
-    ["Cream & Signature", "Frappe Rumme Regal", "", "", 0, 29000],
-    ["Cream & Signature", "Frappe Tiramisu", "", "", 0, 29000],
-    ["Cream & Signature", "Tatamu Creamy Coffee", "", "Rekomendasi", 0, 29000],
-    ["Cream & Signature", "Caramel Macchiato", "", "Rekomendasi", 0, 30000],
-    ["Cream & Signature", "Cream & Lotus Biscoff", "", "Rekomendasi", 0, 30000],
-    ["Cream & Signature", "Mont Blanc", "", "Rekomendasi", 0, 32000],
-    ["Cream & Signature", "Coffee Butter", "Hanya panas", "", 24000, 0],
-    ["Cream & Signature", "Chocolate Butter", "Hanya panas", "", 24000, 0],
-    ["Signature Mocktail", "Coff-Mock", "", "", 0, 24000],
-    ["Signature Mocktail", "Pina Colada", "", "", 0, 24000],
-    ["Signature Mocktail", "Paradise Garden", "", "", 0, 25000],
-    ["Signature Mocktail", "Refreshing Peach Pea", "", "", 0, 25000],
-    ["Signature Mocktail", "Sunrise Margarita", "", "", 0, 25000],
-    ["Signature Mocktail", "Blue Island", "", "", 0, 26000],
-    ["Signature Mocktail", "Lycheeberry", "", "Rekomendasi", 0, 26000],
-    ["Signature Mocktail", "Poke Blast", "", "", 0, 34000],
-    ["Squash", "Strawberry Squash", "", "", 0, 22000],
-    ["Squash", "Lemon Squash", "", "", 0, 22000],
-    ["Squash", "Lychee Squash", "", "", 0, 22000],
-    ["Squash", "Peach Squash", "", "", 0, 22000],
-    ["Add On", "Ice Cream Vanilla 1 Scoop", "", "", 4000, 0],
-    ["Add On", "Whipped Cream", "", "", 4000, 0],
-    ["Add On", "Popping Boba", "", "", 4000, 0],
-    ["Add On", "Extra Shot", "Tambahan untuk menu kopi", "", 5000, 0],
-    ["Add On", "Extra Egg", "Tambahan untuk menu makanan", "", 5000, 0],
-    ["Add On", "Extra Rice", "Tambahan untuk menu makanan", "", 6000, 0],
-    ["Appetizers", "French Fries", "", "", 16000, 0],
-    ["Appetizers", "Tempe Mendoan (5)", "", "", 16000, 0],
-    ["Appetizers", "Onion Rings", "", "", 16000, 0],
-    ["Appetizers", "Cireng (6)", "", "", 16000, 0],
-    ["Appetizers", "Geblek (6)", "", "", 16000, 0],
-    ["Appetizers", "Dimsum Siomay (3)", "", "", 17000, 0],
-    ["Appetizers", "Dimsum Hakau (3)", "", "", 17000, 0],
-    ["Appetizers", "Dimsum Siomay Special", "", "", 24000, 0],
-    ["Appetizers", "Omelette Mie (3)", "", "", 17000, 0],
-    ["Appetizers", "Jamur Crispy", "", "", 17000, 0],
-    ["Appetizers", "Pisang Crispy (6)", "", "", 20000, 0],
-    ["Appetizers", "Mix Platter", "", "", 22000, 0],
-    ["Appetizers", "Rempah Chicken Wings (3)", "", "", 32000, 0],
-    ["Appetizers", "Roti Crispy (3)", "", "", 17000, 0],
-    ["Appetizers", "Churros (5)", "", "", 18000, 0],
-    ["Appetizers", "Roti Bakar", "", "", 18000, 0],
-    ["Appetizers", "Waffle", "", "", 22000, 0],
-    ["Main Course", "Javanese Fried Rice", "", "", 25000, 0],
-    ["Main Course", "Asian Fried Rice", "", "", 27000, 0],
-    ["Main Course", "Tatamu Fried Rice", "", "Rekomendasi", 30000, 0],
-    ["Main Course", "Javanese Fried Noodle", "", "", 25000, 0],
-    ["Main Course", "Asian Fried Noodle", "", "", 27000, 0],
-    ["Main Course", "Tatamu Fried Noodle", "", "Rekomendasi", 30000, 0],
-    ["Main Course", "Rice Bowl Beef", "Pilihan saus: BBQ / Blackpepper / Teriyaki", "", 30000, 0],
-    ["Main Course", "Rice Bowl Chicken", "Pilihan saus: BBQ / Blackpepper / Teriyaki", "", 26000, 0],
-    ["Main Course", "Rice Bowl Chicken Katsu", "Pedas", "Pedas", 27000, 0],
-    ["Main Course", "Spaghetti Bolognese", "", "", 27000, 0],
-    ["Main Course", "Spaghetti Carbonara", "", "", 27000, 0],
-    ["Main Course", "Spaghetti Aglio Olio", "Pedas", "Pedas", 27000, 0],
-    ["Main Course", "Chicken Steak", "", "Rekomendasi", 32000, 0],
-    ["Main Course", "Tom Yum", "Pedas", "Pedas", 32000, 0],
-    ["Main Course", "Tenderloin Steak", "", "", 112000, 0],
-    ["Main Course", "Sirloin Steak", "", "", 112000, 0],
-    ["Main Course", "Rib Eye", "", "", 112000, 0],
-    ["Main Course", "Chicken Satay", "", "", 31000, 0],
-    ["Main Course", "Ayam Geprek", "Pedas", "Rekomendasi", 28000, 0],
-    ["Main Course", "Magelangan", "", "", 30000, 0],
-    ["Main Course", "Mie Godhog Spesial", "", "Rekomendasi", 30000, 0],
-  ];
-
   let sb = null;
   let menu = [], posts = [], settings = {}, menuCategories = [];
-  let missingMenuDefaults = [];
-  let menuUsesFallback = false;
-  let publicPosts = [], postsUseFallback = false;
-  let publicFallbackPosts = [], postCategories = [];
+  let postCategories = [];
   let postLimit = 10, postOffset = 0, postTotal = 0;
   let postAllTotal = 0, postPublishedTotal = 0, postCategory = '';
   let postsLoadError = '';
   let currentUserId = '', adminUsers = [], editingUserId = '';
-
-  function menuBawaan() {
-    return MENU_BAWAAN.map((item, index) => ({
-      id: -(index + 1),
-      kategori: item[0],
-      nama: item[1],
-      deskripsi: item[2],
-      tag: item[3],
-      harga: item[4],
-      harga_ice: item[5],
-      foto: '',
-      tersedia: true,
-      urutan: (index + 1) * 10,
-    }));
-  }
-
-  async function ambilArtikelPublik() {
-    const response = await fetch('api/public-posts.php', { headers: { Accept: 'application/json' } });
-    const data = await response.json().catch(() => null);
-    if (!response.ok || !data || !Array.isArray(data.posts)) {
-      throw new Error(data && data.error ? data.error : 'Daftar artikel publik tidak bisa dibaca.');
-    }
-    return data.posts;
-  }
-
-  async function ambilArtikelPublikBelumTerbit() {
-    const fallbackPosts = await ambilArtikelPublik();
-    if (!fallbackPosts.length) return [];
-    const { data: existingPublished, error } = await sb.from('posts')
-      .select('slug')
-      .eq('terbit', true)
-      .in('slug', fallbackPosts.map(post => post.slug));
-    if (error) throw error;
-    const publishedSlugs = new Set((existingPublished || []).map(post => post.slug));
-    return fallbackPosts.filter(post => !publishedSlugs.has(post.slug));
-  }
-
-  function postsBawaanPublik(items) {
-    return items.map((item, index) => ({
-      ...item,
-      id: -(index + 1),
-      created_at: new Date(Date.now() - index * 1000).toISOString(),
-      _publicFallback: true,
-    }));
-  }
 
   // ── Util ───────────────────────────────────────────────
   let toastT;
@@ -200,34 +36,9 @@
   const setErr = (el, msg) => { el.textContent = msg || ''; el.hidden = !msg; };
   const pesan = e => (e && e.message) ? e.message : 'Terjadi kesalahan.';
   const slugify = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
-  async function tandaiDikelola(key) {
-    const { error } = await sb.from('settings').upsert({ key, value: 'true' });
-    if (error) throw error;
-    settings[key] = 'true';
-  }
-
   // ── Tampilan & navigasi ────────────────────────────────
   function tampilkan(view) {
     $('#view-app').hidden = view !== 'app';
-  }
-  function bacaPostsPratinjau() {
-    let raw;
-    try { raw = localStorage.getItem(PREVIEW_POSTS_KEY); }
-    catch (e) { toast('Gagal membaca penyimpanan pratinjau: ' + pesan(e), true); return []; }
-    if (!raw) return [];
-    try {
-      const saved = JSON.parse(raw);
-      if (!Array.isArray(saved)) throw new Error('Format data artikel lokal tidak valid.');
-      return saved;
-    } catch (e) {
-      toast('Data artikel pratinjau tidak bisa dibaca: ' + pesan(e), true);
-      return [];
-    }
-  }
-  function simpanPostsPratinjau(next) {
-    try { localStorage.setItem(PREVIEW_POSTS_KEY, JSON.stringify(next)); }
-    catch (e) { toast('Gagal menyimpan artikel lokal: ' + pesan(e), true); return false; }
-    return true;
   }
   const HALAMAN = ['ringkasan', 'menu', 'blog', 'pengaturan', 'pengguna'];
   function buka(p) {
@@ -324,30 +135,16 @@
   // ── Muat data ──────────────────────────────────────────
   async function muatSemua() {
     if (preview) {
-      menuUsesFallback = true;
-      menu = menuBawaan();
-      missingMenuDefaults = [];
-      posts = bacaPostsPratinjau();
-      publicPosts = [];
-      publicFallbackPosts = [];
-      postsUseFallback = false;
+      menu = [];
+      posts = [];
       postsLoadError = '';
-      try {
-        publicPosts = await ambilArtikelPublik();
-        postsUseFallback = publicPosts.length > 0;
-        publicFallbackPosts = postsBawaanPublik(publicPosts);
-      } catch (error) {
-        postsLoadError = pesan(error);
-        toast('Artikel publik tidak bisa dimuat: ' + postsLoadError, true);
-      }
-      postCategories = [...new Set([...posts, ...publicFallbackPosts].map(post => String(post.kategori || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
-      const previewPosts = postCategory ? posts.filter(post => post.kategori === postCategory) : posts;
       postAllTotal = posts.length;
       postPublishedTotal = posts.filter(post => post.terbit).length;
-      postTotal = previewPosts.length;
+      postTotal = 0;
       if (postOffset >= postTotal && postOffset > 0) postOffset = Math.max(0, Math.ceil(postTotal / postLimit) - 1) * postLimit;
       settings = {};
-      menuCategories = [...new Set(menu.map(item => item.kategori))];
+      postCategories = [];
+      menuCategories = [];
       gambarRingkasan(); gambarMenu(); gambarPosts(); isiPengaturan();
       return;
     }
@@ -365,13 +162,8 @@
     settings = Object.fromEntries((s.data || []).map(r => [r.key, r.value]));
     const gagal = m.error || p.error || s.error || allPostsCount.error || publishedPostsCount.error;
     if (gagal) toast('Gagal memuat data: ' + pesan(gagal) + ' (sudah menjalankan schema.sql?)', true);
-    menuUsesFallback = !m.error && Array.isArray(m.data) && m.data.length === 0 && settings.menu_managed !== 'true';
-    missingMenuDefaults = !m.error && Array.isArray(m.data) ? menuDefaultsMissing(m.data) : [];
-    menu = menuUsesFallback ? menuBawaan() : (m.data || []);
+    menu = m.data || [];
     posts = p.data || [];
-    publicPosts = [];
-    publicFallbackPosts = [];
-    postsUseFallback = false;
     postTotal = p.count || 0;
     postAllTotal = allPostsCount.count || 0;
     postPublishedTotal = publishedPostsCount.count || 0;
@@ -383,17 +175,6 @@
     } else {
       postCategories = [...new Set(posts.map(post => String(post.kategori || '').trim()).filter(Boolean))];
       if (categoriesResult.error) toast('Kategori artikel tidak bisa dimuat: ' + pesan(categoriesResult.error), true);
-    }
-    if (!p.error && !publishedPostsCount.error && postPublishedTotal === 0) {
-      try {
-        publicPosts = await ambilArtikelPublikBelumTerbit();
-        postsUseFallback = publicPosts.length > 0;
-        publicFallbackPosts = postsBawaanPublik(publicPosts);
-        postCategories = [...new Set([...postCategories, ...publicFallbackPosts.map(post => String(post.kategori || '').trim()).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'id'));
-      } catch (error) {
-        postsLoadError = pesan(error);
-        toast('Artikel publik tidak bisa dimuat: ' + postsLoadError, true);
-      }
     }
     if (!p.error && postOffset >= postTotal && postOffset > 0) {
       postOffset = Math.max(0, Math.ceil(postTotal / postLimit) - 1) * postLimit;
@@ -419,9 +200,8 @@
   function gambarRingkasan() {
     const aktif = menu.filter(m => m.tersedia).length;
     const kat = menuCategories.length;
-    const fallbackCount = postsUseFallback ? publicFallbackPosts.length : 0;
-    const terbit = postPublishedTotal + fallbackCount;
-    const totalPosts = postAllTotal + fallbackCount;
+    const terbit = postPublishedTotal;
+    const totalPosts = postAllTotal;
     $('#stats').innerHTML = `
       <div class="stat s1"><b>${aktif}</b><span>Menu aktif</span><small>${menu.length - aktif} disembunyikan · ${kat} kategori</small></div>
       <div class="stat s2"><b>${terbit}</b><span>Artikel terbit</span><small>${Math.max(0, totalPosts - terbit)} draf</small></div>
@@ -437,28 +217,18 @@
     const pilih = selCat.value || 'Semua';
     selCat.innerHTML = ['Semua', ...cats].map(c => `<option${c === pilih ? ' selected' : ''}>${esc(c)}</option>`).join('');
     $('#kat-list').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
-    const readOnlyMenu = preview || menuUsesFallback;
-    $('#btn-seed').hidden = missingMenuDefaults.length === 0;
-    $('#btn-seed').textContent = menuUsesFallback
-      ? 'Impor menu bawaan'
-      : `Lengkapi menu bawaan (${missingMenuDefaults.length})`;
-    $('#btn-seed').disabled = preview || missingMenuDefaults.length === 0;
+    const readOnlyMenu = preview;
     $('#btn-menu-new').disabled = readOnlyMenu;
 
     const tampil = menu.filter(m => (selCat.value === 'Semua' || m.kategori === selCat.value) && (!q || (m.nama + ' ' + m.deskripsi).toLowerCase().includes(q)));
     if (!menu.length) {
-      $('#menu-list').innerHTML = `<div class="card empty"><h3>Belum ada menu</h3><p>Tambahkan menu pertama, atau impor daftar bawaan situs lalu isi harganya.</p></div>`;
+      $('#menu-list').innerHTML = `<div class="card empty"><h3>Belum ada menu</h3><p>Tambahkan menu pertama lewat tombol “Tambah menu”.</p></div>`;
       return;
     }
     if (!tampil.length) { $('#menu-list').innerHTML = `<div class="card empty"><p>Tidak ada menu yang cocok.</p></div>`; return; }
 
     const urut = [...new Set(menu.map(m => m.kategori))].filter(c => tampil.some(m => m.kategori === c));
-    const note = menuUsesFallback
-      ? `<p class="msg warn">${preview ? 'Pratinjau daftar menu bawaan situs; data belum disimpan.' : 'Daftar ini adalah menu bawaan situs. Impor ke Supabase untuk mengelola menu dari admin.'}</p>`
-      : missingMenuDefaults.length
-        ? `<p class="msg warn">${missingMenuDefaults.length} menu bawaan belum ada di database. Lengkapi untuk menambahkan yang hilang tanpa mengubah menu tersimpan.</p>`
-      : '';
-    $('#menu-list').innerHTML = note + urut.map(c => {
+    $('#menu-list').innerHTML = urut.map(c => {
       const warna = PH[cats.indexOf(c) % 3];
       const items = tampil.filter(m => m.kategori === c);
       return `<div class="group"><div class="group-head"><h2>${esc(c)}</h2><span class="count">${items.length} menu</span></div><div class="rows">${items.map(m => `
@@ -516,14 +286,13 @@
   });
 
   $('#menu-list').addEventListener('click', async e => {
-    if (preview || menuUsesFallback) return;
+    if (preview) return;
     const row = e.target.closest('.row'); if (!row) return;
     const item = menu.find(m => m.id === Number(row.dataset.id)); if (!item) return;
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'edit') location.href = 'menu-editor.php?id=' + encodeURIComponent(item.id);
     if (act === 'hapus' && confirm('Hapus "' + item.nama + '"? Tindakan ini tidak bisa dibatalkan.')) {
       try {
-        await tandaiDikelola('menu_managed');
         const { error } = await sb.from('menu_items').delete().eq('id', item.id);
         if (error) throw error;
         toast('Menu dihapus.'); muatSemua();
@@ -533,46 +302,16 @@
     }
   });
   $('#menu-list').addEventListener('change', async e => {
-    if (preview || menuUsesFallback) return;
+    if (preview) return;
     if (e.target.dataset.act !== 'toggle') return;
     const row = e.target.closest('.row'); const id = Number(row.dataset.id);
     try {
-      await tandaiDikelola('menu_managed');
       const { error } = await sb.from('menu_items').update({ tersedia: e.target.checked }).eq('id', id);
       if (error) throw error;
       toast(e.target.checked ? 'Menu ditampilkan.' : 'Menu disembunyikan.'); muatSemua();
     } catch (error) {
       e.target.checked = !e.target.checked;
       toast(pesan(error), true);
-    }
-  });
-
-  $('#btn-seed').addEventListener('click', async () => {
-    if (preview || !missingMenuDefaults.length) return;
-    if (!confirm('Tambahkan ' + missingMenuDefaults.length + ' menu bawaan yang belum ada? Menu yang tersimpan tidak akan diubah.')) return;
-    const rows = missingMenuDefaults.map(m => ({
-      kategori: m[0],
-      nama: m[1],
-      deskripsi: m[2],
-      tag: m[3],
-      harga: m[4],
-      harga_ice: m[5],
-      foto: '',
-      tersedia: true,
-      urutan: (MENU_BAWAAN.indexOf(m) + 1) * 10,
-    }));
-    const button = $('#btn-seed');
-    button.disabled = true;
-    try {
-      const { error } = await sb.from('menu_items').insert(rows);
-      if (error) throw error;
-      await muatSemua();
-      await tandaiDikelola('menu_managed');
-      toast('Menu bawaan yang hilang berhasil ditambahkan.');
-    } catch (error) {
-      toast(pesan(error), true);
-    } finally {
-      button.disabled = preview || missingMenuDefaults.length === 0;
     }
   });
 
@@ -584,15 +323,9 @@
     categorySelect.value = postCategory;
     $('#post-limit').value = String(postLimit);
     $('#post-offset').value = String(postOffset);
-    $('#btn-post-seed').hidden = !postsUseFallback || preview;
-    $('#btn-post-seed').textContent = `Impor artikel publik (${publicPosts.length})`;
-    $('#btn-post-seed').disabled = preview;
     const filteredPreview = preview && postCategory ? posts.filter(post => post.kategori === postCategory) : posts;
     const pageTotal = preview ? filteredPreview.length : postTotal;
     const pagePosts = preview ? filteredPreview.slice(postOffset, postOffset + postLimit) : posts;
-    const fallbackVisible = postsUseFallback
-      ? publicFallbackPosts.filter(post => !postCategory || post.kategori === postCategory)
-      : [];
     $('#post-page-info').textContent = pageTotal
       ? `${postOffset + 1}–${Math.min(postOffset + postLimit, pageTotal)} dari ${pageTotal}`
       : '0 artikel tersimpan';
@@ -606,21 +339,18 @@
         <div class="row-main"><h3>${esc(p.judul)} <span class="pill ${p.terbit ? 'live' : 'draft'}">${p.terbit ? 'Terbit' : 'Draf'}</span>${p.kategori ? ` <span class="pill">${esc(p.kategori)}</span>` : ''}</h3><p>${esc(p.ringkasan || 'Tanpa ringkasan')}</p></div>
         <span class="price is-empty">${esc(new Date(p.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>
         <div class="row-act">
-          ${p.terbit && !preview ? `<a class="icon-btn" href="${esc(SITE)}/blog.php#post-${esc(p.slug)}" target="_blank" rel="noopener" aria-label="Lihat di situs"><svg class="ico"><use href="#i-ext"/></svg></a>` : ''}
-          <button class="icon-btn" type="button" data-act="edit" aria-label="Ubah ${esc(p.judul)}"${p._publicFallback ? ' disabled' : ''}><svg class="ico"><use href="#i-edit"/></svg></button>
-          <button class="icon-btn danger" type="button" data-act="hapus" aria-label="Hapus ${esc(p.judul)}"${p._publicFallback ? ' disabled' : ''}><svg class="ico"><use href="#i-trash"/></svg></button>
+          ${p.terbit && !preview ? `<a class="icon-btn" href="${esc(SITE)}/artikel.php?slug=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener" aria-label="Lihat di situs"><svg class="ico"><use href="#i-ext"/></svg></a>` : ''}
+          <button class="icon-btn" type="button" data-act="edit" aria-label="Ubah ${esc(p.judul)}"><svg class="ico"><use href="#i-edit"/></svg></button>
+          <button class="icon-btn danger" type="button" data-act="hapus" aria-label="Hapus ${esc(p.judul)}"><svg class="ico"><use href="#i-trash"/></svg></button>
         </div>
       </div>`).join('')}</div>`;
-    const fallbackBlock = fallbackVisible.length
-      ? `<div class="group"><div class="group-head"><h2>Artikel di situs publik</h2><span class="count">${fallbackVisible.length} artikel</span></div><p class="msg warn">${preview ? 'Pratinjau artikel bawaan blog publik; data ini belum tersimpan.' : 'Artikel bawaan ini belum tersimpan di Supabase. Impor agar bisa dikelola di admin.'}</p>${renderRows(fallbackVisible)}</div>`
-      : '';
     const savedBlock = pagePosts.length
       ? renderRows(pagePosts)
       : `<div class="card empty"><h3>${postsLoadError ? 'Gagal memuat artikel' : 'Belum ada artikel tersimpan'}</h3><p>${postsLoadError ? `Artikel tidak bisa dimuat: ${esc(postsLoadError)}` : 'Belum ada artikel tersimpan pada kategori ini.'}</p></div>`;
     const loadNote = postsLoadError && pagePosts.length
       ? `<p class="msg warn">Artikel tidak bisa dimuat sepenuhnya: ${esc(postsLoadError)}</p>`
       : '';
-    $('#post-list').innerHTML = loadNote + fallbackBlock + savedBlock;
+    $('#post-list').innerHTML = loadNote + savedBlock;
   }
 
   $('#post-category').addEventListener('change', async e => {
@@ -649,66 +379,17 @@
   });
 
   $('#btn-post-new').addEventListener('click', e => {
-    if (!preview && (postsUseFallback || postsLoadError)) {
+    if (preview || postsLoadError) {
       e.preventDefault();
-      toast(postsUseFallback
-        ? 'Impor artikel publik terlebih dahulu agar artikel bawaan tetap tampil di situs.'
-        : 'Artikel publik belum bisa dipastikan. Periksa koneksi sebelum membuat artikel baru.');
-    }
-  });
-  $('#btn-post-seed').addEventListener('click', async () => {
-    if (preview || !postsUseFallback || !publicPosts.length) return;
-    const button = $('#btn-post-seed');
-    button.disabled = true;
-    try {
-      const fallbackPosts = await ambilArtikelPublikBelumTerbit();
-      if (!fallbackPosts.length) {
-        toast('Tidak ada artikel bawaan publik yang perlu diimpor.');
-        return;
-      }
-      if (!confirm('Impor ' + fallbackPosts.length + ' artikel publik yang belum tersimpan? Jika slug artikel sudah dipakai draf, slug artikel publik akan disesuaikan agar draf tidak tertimpa.')) return;
-      const now = Date.now();
-      const { data: existingPosts, error: existingPostsError } = await sb.from('posts').select('slug');
-      if (existingPostsError) throw existingPostsError;
-      const usedSlugs = new Set((existingPosts || []).map(post => post.slug));
-      const rows = fallbackPosts.map((post, index) => {
-        const createdAt = new Date(now - index * 1000).toISOString();
-        const baseSlug = post.slug + '-publik';
-        let slug = post.slug;
-        if (usedSlugs.has(slug)) {
-          slug = baseSlug;
-          let suffix = 2;
-          while (usedSlugs.has(slug)) slug = baseSlug + '-' + suffix++;
-        }
-        usedSlugs.add(slug);
-        return {
-          slug,
-          judul: post.judul,
-          kategori: post.kategori,
-          ringkasan: post.ringkasan,
-          foto: post.foto,
-          menit_baca: post.menit_baca,
-          isi: post.isi,
-          terbit: true,
-          created_at: createdAt,
-          updated_at: createdAt,
-        };
-      });
-      const { error } = await sb.from('posts').insert(rows);
-      if (error) throw error;
-      postOffset = 0;
-      toast('Artikel publik diimpor.'); await muatSemua();
-    } catch (error) {
-      toast(pesan(error), true);
-    } finally {
-      button.disabled = preview || !postsUseFallback;
+      toast(preview
+        ? 'Supabase harus dikonfigurasi agar artikel yang disimpan tampil di situs publik.'
+        : 'Artikel belum dapat dimuat. Periksa koneksi sebelum membuat artikel baru.');
     }
   });
 
   $('#post-list').addEventListener('click', async e => {
     const row = e.target.closest('.row'); if (!row) return;
     const p = posts.find(x => x.id === Number(row.dataset.id)); if (!p) return;
-    if (p._publicFallback) return;
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'edit') {
       location.href = 'editor.php?id=' + encodeURIComponent(p.id);
@@ -716,11 +397,7 @@
     }
     if (act === 'hapus' && confirm('Hapus artikel "' + p.judul + '"? Tindakan ini tidak bisa dibatalkan.')) {
       if (preview) {
-        const next = posts.filter(item => item.id !== p.id);
-        if (!simpanPostsPratinjau(next)) return;
-        posts = next;
-        toast('Artikel pratinjau dihapus.');
-        await muatSemua();
+        toast('Supabase harus dikonfigurasi agar perubahan artikel tersimpan untuk situs publik.', true);
         return;
       }
       try {
@@ -833,7 +510,7 @@
       $('#preview-banner').hidden = false;
       $('#user-email').textContent = 'Pratinjau lokal · hanya lihat';
       $('#btn-logout').hidden = true;
-      ['#btn-menu-new', '#btn-seed', '#btn-category-new'].forEach(s => { $(s).disabled = true; });
+      ['#btn-menu-new', '#btn-category-new', '#btn-post-new'].forEach(s => { $(s).disabled = true; });
       $$('#form-settings input, #form-settings button')
         .forEach(el => { el.disabled = true; });
       tampilkan('app');

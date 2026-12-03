@@ -52,7 +52,7 @@
     </aside>
 
     <main class="main">
-      <p class="msg warn preview-banner" id="preview-banner" hidden>Pratinjau WAMP: artikel tersimpan di browser ini saja, tidak dikirim ke database.</p>
+      <p class="msg warn preview-banner" id="preview-banner" hidden>Pratinjau WAMP: Supabase perlu dikonfigurasi agar menu dan artikel bisa dikelola untuk situs publik.</p>
 
       <!-- Ringkasan -->
       <section id="p-ringkasan" hidden>
@@ -74,7 +74,6 @@
           <div><h1>Menu</h1><p>Yang aktif tampil di halaman Menu situs.</p></div>
           <div class="actions">
             <button class="btn ghost" type="button" id="btn-category-new">Tambah kategori</button>
-            <button class="btn ghost" type="button" id="btn-seed" hidden>Impor menu publik</button>
             <button class="btn" type="button" id="btn-menu-new"><svg class="ico"><use href="#i-plus"/></svg>Tambah menu</button>
           </div>
         </div>
@@ -88,9 +87,8 @@
       <!-- Blog -->
       <section id="p-blog" hidden>
         <div class="page-head">
-          <div><h1>Blog</h1><p>Artikel yang terbit menggantikan artikel bawaan di halaman Blog.</p></div>
+          <div><h1>Blog</h1><p>Artikel terbit di halaman Blog publik.</p></div>
           <div class="actions">
-            <button class="btn ghost" type="button" id="btn-post-seed" hidden>Impor artikel publik</button>
             <a class="btn" id="btn-post-new" href="editor.php"><svg class="ico"><use href="#i-plus"/></svg>Tulis artikel</a>
           </div>
         </div>

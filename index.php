@@ -200,23 +200,8 @@
         <a class="text-link" href="<?= tatamu_url('blog.php') ?>">Lihat semua artikel</a>
       </div>
 
-      <div class="teaser">
-        <a class="teaser-item" href="<?= tatamu_url('blog.php#post-wfc') ?>">
-          <span class="teaser-thumb ph-pistachio"><img class="photo" data-photo loading="lazy" alt="" src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/ce305672-6da8-4c81-80b5-c3853afd35d1_800w.jpg"></span>
-          <span class="teaser-text"><small>Workspace</small><b>Work from cafe di Purworejo: kenapa Tatamu enak untuk kerja dan belajar</b></span>
-          <svg class="ico"><use href="#i-arrow"/></svg>
-        </a>
-        <a class="teaser-item" href="<?= tatamu_url('blog.php#post-gelato') ?>">
-          <span class="teaser-thumb ph-berry"><img class="photo" data-photo loading="lazy" alt="" src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/5fe49f96-1c36-4800-8d69-bcddec308154_1600w.webp"></span>
-          <span class="teaser-text"><small>Gelato</small><b>Gelato homemade Tatamu: satu scoop untuk jeda manis</b></span>
-          <svg class="ico"><use href="#i-arrow"/></svg>
-        </a>
-        <a class="teaser-item" href="<?= tatamu_url('blog.php#post-menu') ?>">
-          <span class="teaser-thumb ph-latte"><img class="photo" data-photo loading="lazy" alt="" src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/0acbf0ca-a573-48bb-8153-e1d57e4604ce_1600w.webp"></span>
-          <span class="teaser-text"><small>Menu</small><b>Menu yang sering dipesan: dari frappe tiramisu sampai nasi goreng tatamu</b></span>
-          <svg class="ico"><use href="#i-arrow"/></svg>
-        </a>
-      </div>
+      <div class="teaser"></div>
+      <p class="blog-teaser-empty" id="blog-teaser-empty">Belum ada artikel yang diterbitkan.</p>
     </section>
 
     <!-- ============ KUNJUNGI KAMI (jam buka + lokasi + kontak) ============ -->
@@ -297,6 +282,7 @@
 
   <script src="<?= tatamu_url('api/supabase-config.php') ?>"></script>
   <script src="<?= tatamu_url('js/site/tatamu-data.js') ?>"></script>
+  <script src="<?= tatamu_url('js/site/blog.js') ?>"></script>
   <script src="<?= tatamu_url('js/site/script.js') ?>"></script>
 </body>
 </html>

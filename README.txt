@@ -10,8 +10,8 @@ STRUKTUR
 - css/site.css dan js/site/: stylesheet dan JavaScript website publik.
 - config/: contoh konfigurasi lokal; secrets.php tidak boleh masuk GitHub.
 - includes/paths.php: pembentuk URL agar aset cocok di root Vercel maupun subfolder WAMP.
-- includes/blog-fallback-articles.php: artikel bawaan yang tersedia saat database belum berisi artikel terbit.
 - database/schema.sql: skema tabel, RLS, bucket dan policy Supabase.
+- database/reset-menu-blog.sql: reset sekali jalan untuk mengosongkan menu, artikel, dan kategori menu.
 - Dockerfile.vercel + vercel.json: deployment PHP container di Vercel.
 - Upload foto artikel/menu memakai Supabase Storage; folder uploads lokal tidak diperlukan.
 - File khusus admin disimpan di subfolder kategori dalam admin/; file bersama tetap dipakai dari root project tanpa duplikasi.
@@ -50,7 +50,8 @@ CATATAN
 - Admin dan situs publik harus memakai konfigurasi Supabase yang sama. Saat admin berada
   di folder situs, konfigurasi root dipakai bersama; admin yang di-deploy sendiri memakai
   konfigurasi admin/environment variables.
-- Isi bawaan menu dan blog tetap menjadi cadangan saat belum ada menu aktif atau artikel terbit.
+- Menu dan blog publik hanya menampilkan data yang disimpan/diterbitkan lewat admin pada Supabase.
+- Untuk memulai ulang, jalankan database/reset-menu-blog.sql di SQL Editor Supabase; tindakan ini menghapus semua menu, draf, dan artikel.
 - Logo, font, gambar, CSS, dan susunan halaman asli dipertahankan.
 - Isi menu, alamat, jam buka, tautan, serta konfigurasi Supabase perlu diperiksa sebelum publik.
 - Folder admin terpisah dari file website, tetapi tetap satu project dan memakai Supabase yang sama.
