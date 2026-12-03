@@ -23,7 +23,7 @@
   let postCategories = [];
   let postLimit = 10, postOffset = 0, postTotal = 0;
   let postAllTotal = 0, postPublishedTotal = 0, postCategory = '';
-  let postsLoadError = '';
+  let menuLoadError = '', postsLoadError = '';
   let currentUserId = '', adminUsers = [], editingUserId = '';
 
   // ── Util ───────────────────────────────────────────────
@@ -135,16 +135,28 @@
   // ── Muat data ──────────────────────────────────────────
   async function muatSemua() {
     if (preview) {
-      menu = [];
-      posts = [];
-      postsLoadError = '';
+      const results = await Promise.allSettled([
+        tatamuFetch('menu_items?select=*&tersedia=eq.true&order=urutan.asc,id.asc'),
+        tatamuFetch('posts?select=*&terbit=eq.true&order=created_at.desc'),
+        tatamuFetch('settings?select=key,value'),
+      ]);
+      menuLoadError = results[0].status === 'rejected' ? pesan(results[0].reason) : '';
+      postsLoadError = results[1].status === 'rejected' ? pesan(results[1].reason) : '';
+      if (results[0].status === 'fulfilled') menu = results[0].value;
+      else menu = [];
+      if (results[1].status === 'fulfilled') posts = results[1].value;
+      else posts = [];
+      settings = results[2].status === 'fulfilled'
+        ? Object.fromEntries(results[2].value.map(row => [row.key, row.value]))
+        : {};
       postAllTotal = posts.length;
-      postPublishedTotal = posts.filter(post => post.terbit).length;
-      postTotal = 0;
+      postPublishedTotal = posts.length;
+      postTotal = posts.filter(post => !postCategory || post.kategori === postCategory).length;
+      postCategories = [...new Set(posts.map(post => String(post.kategori || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'id'));
+      menuCategories = [...new Set(menu.map(item => String(item.kategori || '').trim()).filter(Boolean))];
       if (postOffset >= postTotal && postOffset > 0) postOffset = Math.max(0, Math.ceil(postTotal / postLimit) - 1) * postLimit;
-      settings = {};
-      postCategories = [];
-      menuCategories = [];
+      if (results[2].status === 'rejected') toast('Pengaturan publik tidak bisa dimuat: ' + pesan(results[2].reason), true);
       gambarRingkasan(); gambarMenu(); gambarPosts(); isiPengaturan();
       return;
     }
@@ -162,6 +174,7 @@
     settings = Object.fromEntries((s.data || []).map(r => [r.key, r.value]));
     const gagal = m.error || p.error || s.error || allPostsCount.error || publishedPostsCount.error;
     if (gagal) toast('Gagal memuat data: ' + pesan(gagal) + ' (sudah menjalankan schema.sql?)', true);
+    menuLoadError = m.error ? pesan(m.error) : '';
     menu = m.data || [];
     posts = p.data || [];
     postTotal = p.count || 0;
@@ -198,12 +211,14 @@
 
   // ── Ringkasan ──────────────────────────────────────────
   function gambarRingkasan() {
+    const aktif = menu.filter(item => item.tersedia).length;
     const terbit = postPublishedTotal;
     const totalPosts = postAllTotal;
     $('#stats').innerHTML = `
-      <div class="stat s1"><b>${terbit}</b><span>Artikel terbit</span><small>${Math.max(0, totalPosts - terbit)} draf</small></div>
-      <div class="stat s2"><b>${esc(settings.jam_buka || '—')}–${esc(settings.jam_tutup || '—')}</b><span>Jam buka (WIB)</span><small>Setiap hari</small></div>
-      <div class="stat s3"><b style="font-size:1.4rem;line-height:1.2">${esc(settings.wa_number || '—')}</b><span>WhatsApp</span><small>Dipakai semua tombol chat</small></div>`;
+      <div class="stat s1"><b>${aktif}</b><span>Menu aktif</span><small>${menu.length - aktif} disembunyikan</small></div>
+      <div class="stat s2"><b>${terbit}</b><span>Artikel terbit</span><small>${Math.max(0, totalPosts - terbit)} draf</small></div>
+      <div class="stat s3"><b>${esc(settings.jam_buka || '—')}–${esc(settings.jam_tutup || '—')}</b><span>Jam buka (WIB)</span><small>Setiap hari</small></div>
+      <div class="stat s4"><b style="font-size:1.4rem;line-height:1.2">${esc(settings.wa_number || '—')}</b><span>WhatsApp</span><small>Dipakai semua tombol chat</small></div>`;
   }
 
   // ── Menu ───────────────────────────────────────────────
@@ -219,7 +234,9 @@
 
     const tampil = menu.filter(m => (selCat.value === 'Semua' || m.kategori === selCat.value) && (!q || (m.nama + ' ' + m.deskripsi).toLowerCase().includes(q)));
     if (!menu.length) {
-      $('#menu-list').innerHTML = `<div class="card empty"><h3>Belum ada menu</h3><p>Tambahkan menu pertama lewat tombol “Tambah menu”.</p></div>`;
+      $('#menu-list').innerHTML = menuLoadError
+        ? `<div class="card empty"><h3>Menu gagal dimuat</h3><p>${esc(menuLoadError)}</p></div>`
+        : `<div class="card empty"><h3>Belum ada menu</h3><p>${preview ? 'Menu yang tersedia di situs publik akan muncul di sini.' : 'Tambahkan menu pertama lewat tombol “Tambah menu”.'}</p></div>`;
       return;
     }
     if (!tampil.length) { $('#menu-list').innerHTML = `<div class="card empty"><p>Tidak ada menu yang cocok.</p></div>`; return; }

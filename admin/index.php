@@ -52,7 +52,7 @@
     </aside>
 
     <main class="main">
-      <p class="msg warn preview-banner" id="preview-banner" hidden>Pratinjau WAMP: Supabase perlu dikonfigurasi agar menu dan artikel bisa dikelola untuk situs publik.</p>
+      <p class="msg warn preview-banner" id="preview-banner" hidden>Pratinjau hanya-baca: menu dan artikel publik ditampilkan, tetapi perubahan harus dilakukan melalui admin yang terhubung ke Supabase.</p>
 
       <!-- Ringkasan -->
       <section id="p-ringkasan" hidden>
