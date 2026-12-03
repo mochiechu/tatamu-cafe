@@ -221,12 +221,21 @@ const CADANGAN = [['ph-latte','i-coffee'],['ph-berry','i-gelato'],['ph-pistachio
 
   build();
 
-  // Menu dari database (admin panel). Kalau kosong / belum disetel, daftar MENU di atas tetap dipakai.
+  // Menu bawaan hanya dipakai sebelum admin mulai mengelola daftar.
   if (window.tatamuFetch) {
     tatamuFetch('menu_items?select=*&tersedia=eq.true&order=urutan.asc,id.asc').then(rows => {
-      if (!rows || !rows.length) return;
-      data = rows.map(r => ({ kategori: r.kategori, nama: r.nama, desk: r.deskripsi || '', harga: r.harga || 0, ice: r.harga_ice || 0, foto: r.foto || '', tag: r.tag || '' }));
-      build();
+      if (!rows) return;
+      if (rows.length) {
+        data = rows.map(r => ({ kategori: r.kategori, nama: r.nama, desk: r.deskripsi || '', harga: r.harga || 0, ice: r.harga_ice || 0, foto: r.foto || '', tag: r.tag || '' }));
+        build();
+        return;
+      }
+      return tatamuFetch('settings?select=key,value&key=eq.menu_managed').then(settings => {
+        if (!settings || settings[0]?.value !== 'true') return;
+        data = [];
+        build();
+        empty.textContent = 'Belum ada menu yang ditampilkan.';
+      });
     });
   }
 })();

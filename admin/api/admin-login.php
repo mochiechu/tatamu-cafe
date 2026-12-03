@@ -88,7 +88,9 @@ $local = [];
 $adminConfig = dirname(__DIR__) . '/config/secrets.php';
 $sharedConfig = dirname(__DIR__, 2) . '/config/secrets.php';
 $localFile = $adminConfig;
-if (!is_file($localFile) && is_file(dirname(__DIR__, 2) . '/includes/paths.php')) {
+if (is_file(dirname(__DIR__, 2) . '/includes/paths.php') && is_file($sharedConfig)) {
+    $localFile = $sharedConfig;
+} elseif (!is_file($localFile) && is_file(dirname(__DIR__, 2) . '/includes/paths.php')) {
     $localFile = $sharedConfig;
 }
 if (is_file($localFile)) {

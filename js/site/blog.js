@@ -1,5 +1,5 @@
-// Blog dari database: kalau admin sudah menerbitkan artikel, daftar di /blog.php diganti
-// dengan artikel dari Supabase. Kalau belum ada / belum disetel, artikel bawaan di /blog.php tetap tampil.
+// Blog dari database: artikel terbit menggantikan daftar bawaan. Daftar bawaan hanya
+// dipakai sebelum admin mulai mengelola artikel.
 (function () {
   const box = document.querySelector('#daftar .cards');
   if (!box) return;
@@ -43,7 +43,15 @@
   if (!window.tatamuFetch) return;
 
   tatamuFetch('posts?select=*&terbit=eq.true&order=created_at.desc').then(rows => {
-    if (!rows || !rows.length) return;
+    if (!rows) return;
+    if (!rows.length) {
+      return tatamuFetch('settings?select=key,value&key=eq.blog_managed').then(settings => {
+        if (!settings || settings[0]?.value !== 'true') return;
+        box.innerHTML = '';
+        box.parentNode.querySelectorAll(':scope > template').forEach(template => template.remove());
+        updateCategories();
+      });
+    }
     const wrap = box.parentNode;
     wrap.querySelectorAll(':scope > template').forEach(t => t.remove());
 

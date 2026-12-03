@@ -23,8 +23,11 @@ function public_posts_site_html(): string
 
     $local = [];
     $configFile = dirname(__DIR__) . '/config/secrets.php';
-    if (!is_file($configFile) && is_file($root . '/config/secrets.php')) {
-        $configFile = $root . '/config/secrets.php';
+    $sharedConfig = $root . '/config/secrets.php';
+    if (is_file($root . '/includes/paths.php') && is_file($sharedConfig)) {
+        $configFile = $sharedConfig;
+    } elseif (!is_file($configFile) && is_file($sharedConfig)) {
+        $configFile = $sharedConfig;
     }
     if (is_file($configFile)) {
         $loaded = require $configFile;

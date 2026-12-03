@@ -182,6 +182,11 @@
   const setErr = (el, msg) => { el.textContent = msg || ''; el.hidden = !msg; };
   const pesan = e => (e && e.message) ? e.message : 'Terjadi kesalahan.';
   const slugify = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  async function tandaiDikelola(key) {
+    const { error } = await sb.from('settings').upsert({ key, value: 'true' });
+    if (error) throw error;
+    settings[key] = 'true';
+  }
 
   // ── Tampilan & navigasi ────────────────────────────────
   function tampilkan(view) {
@@ -338,9 +343,10 @@
       sb.from('posts').select('id', { count: 'exact', head: true }),
       sb.from('posts').select('id', { count: 'exact', head: true }).eq('terbit', true),
     ]);
+    settings = Object.fromEntries((s.data || []).map(r => [r.key, r.value]));
     const gagal = m.error || p.error || s.error || allPostsCount.error || publishedPostsCount.error;
     if (gagal) toast('Gagal memuat data: ' + pesan(gagal) + ' (sudah menjalankan schema.sql?)', true);
-    menuUsesFallback = !m.error && Array.isArray(m.data) && m.data.length === 0;
+    menuUsesFallback = !m.error && Array.isArray(m.data) && m.data.length === 0 && settings.menu_managed !== 'true';
     menu = menuUsesFallback ? menuBawaan() : (m.data || []);
     posts = p.data || [];
     publicPosts = [];
@@ -358,7 +364,7 @@
       postCategories = [...new Set(posts.map(post => String(post.kategori || '').trim()).filter(Boolean))];
       if (categoriesResult.error) toast('Kategori artikel tidak bisa dimuat: ' + pesan(categoriesResult.error), true);
     }
-    if (!p.error && !publishedPostsCount.error && postPublishedTotal === 0) {
+    if (!p.error && !publishedPostsCount.error && postPublishedTotal === 0 && settings.blog_managed !== 'true') {
       try {
         publicPosts = await ambilArtikelPublik();
         postsUseFallback = publicPosts.length > 0;
@@ -373,7 +379,6 @@
       postOffset = Math.max(0, Math.ceil(postTotal / postLimit) - 1) * postLimit;
       return muatSemua();
     }
-    settings = Object.fromEntries((s.data || []).map(r => [r.key, r.value]));
     let savedCategories = [];
     if (settings.menu_categories) {
       try {
@@ -492,18 +497,29 @@
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'edit') location.href = 'menu-editor.php?id=' + encodeURIComponent(item.id);
     if (act === 'hapus' && confirm('Hapus "' + item.nama + '"? Tindakan ini tidak bisa dibatalkan.')) {
-      const { error } = await sb.from('menu_items').delete().eq('id', item.id);
-      if (error) return toast(pesan(error), true);
-      toast('Menu dihapus.'); muatSemua();
+      try {
+        await tandaiDikelola('menu_managed');
+        const { error } = await sb.from('menu_items').delete().eq('id', item.id);
+        if (error) throw error;
+        toast('Menu dihapus.'); muatSemua();
+      } catch (error) {
+        toast(pesan(error), true);
+      }
     }
   });
   $('#menu-list').addEventListener('change', async e => {
     if (preview || menuUsesFallback) return;
     if (e.target.dataset.act !== 'toggle') return;
     const row = e.target.closest('.row'); const id = Number(row.dataset.id);
-    const { error } = await sb.from('menu_items').update({ tersedia: e.target.checked }).eq('id', id);
-    if (error) { e.target.checked = !e.target.checked; return toast(pesan(error), true); }
-    toast(e.target.checked ? 'Menu ditampilkan.' : 'Menu disembunyikan.'); muatSemua();
+    try {
+      await tandaiDikelola('menu_managed');
+      const { error } = await sb.from('menu_items').update({ tersedia: e.target.checked }).eq('id', id);
+      if (error) throw error;
+      toast(e.target.checked ? 'Menu ditampilkan.' : 'Menu disembunyikan.'); muatSemua();
+    } catch (error) {
+      e.target.checked = !e.target.checked;
+      toast(pesan(error), true);
+    }
   });
 
   $('#btn-seed').addEventListener('click', async () => {
@@ -513,8 +529,9 @@
     const button = $('#btn-seed');
     button.disabled = true;
     try {
+      await tandaiDikelola('menu_managed');
       const { error } = await sb.from('menu_items').insert(rows);
-      if (error) return toast(pesan(error), true);
+      if (error) throw error;
       toast('Menu bawaan diimpor.'); await muatSemua();
     } catch (error) {
       toast(pesan(error), true);
@@ -636,7 +653,8 @@
       };
     });
       const { error } = await sb.from('posts').insert(rows);
-      if (error) return toast(pesan(error), true);
+      if (error) throw error;
+      await tandaiDikelola('blog_managed');
       postOffset = 0;
       toast('Artikel publik diimpor.'); await muatSemua();
     } catch (error) {
@@ -664,9 +682,14 @@
         await muatSemua();
         return;
       }
-      const { error } = await sb.from('posts').delete().eq('id', p.id);
-      if (error) return toast(pesan(error), true);
-      toast('Artikel dihapus.'); muatSemua();
+      try {
+        await tandaiDikelola('blog_managed');
+        const { error } = await sb.from('posts').delete().eq('id', p.id);
+        if (error) throw error;
+        toast('Artikel dihapus.'); muatSemua();
+      } catch (error) {
+        toast(pesan(error), true);
+      }
     }
   });
 

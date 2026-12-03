@@ -4,8 +4,12 @@ header('Content-Type: application/javascript; charset=utf-8');
 header('Cache-Control: no-store');
 $local = [];
 $localFile = dirname(__DIR__) . '/config/secrets.php';
-if (!is_file($localFile) && is_file(dirname(__DIR__, 2) . '/includes/paths.php')) {
-    $localFile = dirname(__DIR__, 2) . '/config/secrets.php';
+$sharedRoot = dirname(__DIR__, 2);
+$sharedConfig = $sharedRoot . '/config/secrets.php';
+if (is_file($sharedRoot . '/includes/paths.php') && is_file($sharedConfig)) {
+    $localFile = $sharedConfig;
+} elseif (!is_file($localFile) && is_file($sharedConfig)) {
+    $localFile = $sharedConfig;
 }
 if (is_file($localFile)) {
     $loaded = require $localFile;

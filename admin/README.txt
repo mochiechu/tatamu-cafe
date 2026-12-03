@@ -43,12 +43,17 @@ SETUP SUPABASE
 Menu yang ditambah atau diedit dari admin disimpan ke tabel Supabase `menu_items`, yang juga
 dibaca situs publik. Jika tabel menu masih kosong, admin menampilkan daftar bawaan situs; tekan
 "Impor menu publik" sekali agar daftar itu tersimpan, lalu kelola menu secara manual dari admin.
+Jika admin berada di dalam project situs, konfigurasi Supabase root dipakai bersama agar data
+admin dan publik tidak terpisah. Setelah menu mulai dikelola dari admin, mengosongkan menu juga
+mengosongkan menu situs publik (tidak kembali ke daftar bawaan).
 Tambah atau ubah menu membuka halaman editor tersendiri, bukan dialog mengambang.
 
 Artikel yang ditulis dari admin disimpan ke tabel Supabase `posts`, yang juga dibaca situs publik.
 Jika tabel `posts` kosong, admin menampilkan artikel bawaan dari blog publik; tekan "Impor artikel
 publik" agar artikel itu tersimpan dan dapat diedit atau diterbitkan melalui admin. Situs admin dan
 publik harus memakai project Supabase yang sama agar perubahan tersinkron.
+Setelah artikel mulai dikelola dari admin, bila tidak ada artikel terbit, blog publik juga kosong
+dan artikel bawaan tidak muncul kembali.
 
 Editor artikel memiliki pilihan font dan ukuran, warna teks/sorotan, tebal/miring/garis bawah/coret,
 judul, perataan, daftar, tautan, foto sampul, pratinjau, draf, dan terbitkan.
@@ -70,5 +75,6 @@ DEPLOY ADMIN TERPISAH DI VERCEL
 3. File vercel.json, Dockerfile.vercel, dan docker-entrypoint.sh di folder ini menyiapkan PHP + Apache.
 4. Isi Environment Variables: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
    ADMIN_MANAGER_EMAIL, dan SITE_URL. ADMIN_MANAGER_USERNAME bersifat opsional.
-5. Untuk lokal, salin config/secrets.example.php ke config/secrets.php. API admin membaca config
-   lokal terlebih dahulu dan hanya memakai config root sebagai fallback saat dijalankan dalam project utama.
+5. Untuk lokal, salin config/secrets.example.php ke config/secrets.php. Jika berada dalam project
+   utama yang memiliki config root, admin memakai konfigurasi root; deploy admin mandiri memakai
+   konfigurasi lokal atau environment variables.
