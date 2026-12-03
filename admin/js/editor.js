@@ -291,8 +291,6 @@
         if (next.some(item => item.id !== saved.id && item.slug === slug)) throw new Error('Slug sudah dipakai artikel lain.');
         writeLocalPosts(next);
       } else {
-        const { error: managedError } = await supabase.from('settings').upsert({ key: 'blog_managed', value: 'true' });
-        if (managedError) throw managedError;
         const query = supabase.from('posts');
         const { error } = post ? await query.update(row).eq('id', post.id) : await query.insert(row);
         if (error) throw error;

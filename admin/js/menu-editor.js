@@ -190,8 +190,6 @@
 
     saveButton.disabled = true;
     try {
-      const { error: managedError } = await supabase.from('settings').upsert({ key: 'menu_managed', value: 'true' });
-      if (managedError) throw managedError;
       const result = itemId
         ? await supabase.from('menu_items').update(row).eq('id', itemId)
         : await supabase.from('menu_items').insert(row);

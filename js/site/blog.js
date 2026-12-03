@@ -43,15 +43,7 @@
   if (!window.tatamuFetch) return;
 
   tatamuFetch('posts?select=*&terbit=eq.true&order=created_at.desc').then(rows => {
-    if (!rows) return;
-    if (!rows.length) {
-      return tatamuFetch('settings?select=key,value&key=eq.blog_managed').then(settings => {
-        if (!settings || settings[0]?.value !== 'true') return;
-        box.innerHTML = '';
-        box.parentNode.querySelectorAll(':scope > template').forEach(template => template.remove());
-        updateCategories();
-      });
-    }
+    if (!rows || !rows.length) return;
     const wrap = box.parentNode;
     wrap.querySelectorAll(':scope > template').forEach(t => t.remove());
 

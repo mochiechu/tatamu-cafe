@@ -169,6 +169,18 @@
     return data.posts;
   }
 
+  async function ambilArtikelPublikBelumTerbit() {
+    const fallbackPosts = await ambilArtikelPublik();
+    if (!fallbackPosts.length) return [];
+    const { data: existingPublished, error } = await sb.from('posts')
+      .select('slug')
+      .eq('terbit', true)
+      .in('slug', fallbackPosts.map(post => post.slug));
+    if (error) throw error;
+    const publishedSlugs = new Set((existingPublished || []).map(post => post.slug));
+    return fallbackPosts.filter(post => !publishedSlugs.has(post.slug));
+  }
+
   function postsBawaanPublik(items) {
     return items.map((item, index) => ({
       ...item,
@@ -372,9 +384,9 @@
       postCategories = [...new Set(posts.map(post => String(post.kategori || '').trim()).filter(Boolean))];
       if (categoriesResult.error) toast('Kategori artikel tidak bisa dimuat: ' + pesan(categoriesResult.error), true);
     }
-    if (!p.error && !publishedPostsCount.error && postPublishedTotal === 0 && settings.blog_managed !== 'true') {
+    if (!p.error && !publishedPostsCount.error && postPublishedTotal === 0) {
       try {
-        publicPosts = await ambilArtikelPublik();
+        publicPosts = await ambilArtikelPublikBelumTerbit();
         postsUseFallback = publicPosts.length > 0;
         publicFallbackPosts = postsBawaanPublik(publicPosts);
         postCategories = [...new Set([...postCategories, ...publicFallbackPosts.map(post => String(post.kategori || '').trim()).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'id'));
@@ -573,6 +585,7 @@
     $('#post-limit').value = String(postLimit);
     $('#post-offset').value = String(postOffset);
     $('#btn-post-seed').hidden = !postsUseFallback || preview;
+    $('#btn-post-seed').textContent = `Impor artikel publik (${publicPosts.length})`;
     $('#btn-post-seed').disabled = preview;
     const filteredPreview = preview && postCategory ? posts.filter(post => post.kategori === postCategory) : posts;
     const pageTotal = preview ? filteredPreview.length : postTotal;
@@ -645,40 +658,44 @@
   });
   $('#btn-post-seed').addEventListener('click', async () => {
     if (preview || !postsUseFallback || !publicPosts.length) return;
-    if (!confirm('Impor ' + publicPosts.length + ' artikel dari blog publik ke Supabase? Jika slug artikel sudah dipakai draf, slug artikel publik akan disesuaikan agar draf tidak tertimpa.')) return;
-    const now = Date.now();
     const button = $('#btn-post-seed');
     button.disabled = true;
     try {
+      const fallbackPosts = await ambilArtikelPublikBelumTerbit();
+      if (!fallbackPosts.length) {
+        toast('Tidak ada artikel bawaan publik yang perlu diimpor.');
+        return;
+      }
+      if (!confirm('Impor ' + fallbackPosts.length + ' artikel publik yang belum tersimpan? Jika slug artikel sudah dipakai draf, slug artikel publik akan disesuaikan agar draf tidak tertimpa.')) return;
+      const now = Date.now();
       const { data: existingPosts, error: existingPostsError } = await sb.from('posts').select('slug');
       if (existingPostsError) throw existingPostsError;
       const usedSlugs = new Set((existingPosts || []).map(post => post.slug));
-    const rows = publicPosts.map((post, index) => {
-      const createdAt = new Date(now - index * 1000).toISOString();
-      const baseSlug = post.slug + '-publik';
-      let slug = post.slug;
-      if (usedSlugs.has(slug)) {
-        slug = baseSlug;
-        let suffix = 2;
-        while (usedSlugs.has(slug)) slug = baseSlug + '-' + suffix++;
-      }
-      usedSlugs.add(slug);
-      return {
-        slug,
-        judul: post.judul,
-        kategori: post.kategori,
-        ringkasan: post.ringkasan,
-        foto: post.foto,
-        menit_baca: post.menit_baca,
-        isi: post.isi,
-        terbit: true,
-        created_at: createdAt,
-        updated_at: createdAt,
-      };
-    });
+      const rows = fallbackPosts.map((post, index) => {
+        const createdAt = new Date(now - index * 1000).toISOString();
+        const baseSlug = post.slug + '-publik';
+        let slug = post.slug;
+        if (usedSlugs.has(slug)) {
+          slug = baseSlug;
+          let suffix = 2;
+          while (usedSlugs.has(slug)) slug = baseSlug + '-' + suffix++;
+        }
+        usedSlugs.add(slug);
+        return {
+          slug,
+          judul: post.judul,
+          kategori: post.kategori,
+          ringkasan: post.ringkasan,
+          foto: post.foto,
+          menit_baca: post.menit_baca,
+          isi: post.isi,
+          terbit: true,
+          created_at: createdAt,
+          updated_at: createdAt,
+        };
+      });
       const { error } = await sb.from('posts').insert(rows);
       if (error) throw error;
-      await tandaiDikelola('blog_managed');
       postOffset = 0;
       toast('Artikel publik diimpor.'); await muatSemua();
     } catch (error) {
@@ -707,7 +724,6 @@
         return;
       }
       try {
-        await tandaiDikelola('blog_managed');
         const { error } = await sb.from('posts').delete().eq('id', p.id);
         if (error) throw error;
         toast('Artikel dihapus.'); muatSemua();

@@ -50,9 +50,7 @@ CATATAN
 - Admin dan situs publik harus memakai konfigurasi Supabase yang sama. Saat admin berada
   di folder situs, konfigurasi root dipakai bersama; admin yang di-deploy sendiri memakai
   konfigurasi admin/environment variables.
-- Isi bawaan menu dan blog tetap menjadi cadangan sebelum konten dikelola dari admin.
-  Setelah admin mulai mengelola atau menghapus konten, daftar kosong di admin juga tampil
-  kosong di situs publik dan tidak memunculkan kembali konten bawaan.
+- Isi bawaan menu dan blog tetap menjadi cadangan saat belum ada menu aktif atau artikel terbit.
 - Logo, font, gambar, CSS, dan susunan halaman asli dipertahankan.
 - Isi menu, alamat, jam buka, tautan, serta konfigurasi Supabase perlu diperiksa sebelum publik.
 - Folder admin terpisah dari file website, tetapi tetap satu project dan memakai Supabase yang sama.

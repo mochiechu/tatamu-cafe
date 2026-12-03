@@ -50,11 +50,9 @@ mengosongkan menu situs publik (tidak kembali ke daftar bawaan).
 Tambah atau ubah menu membuka halaman editor tersendiri, bukan dialog mengambang.
 
 Artikel yang ditulis dari admin disimpan ke tabel Supabase `posts`, yang juga dibaca situs publik.
-Jika tabel `posts` kosong, admin menampilkan artikel bawaan dari blog publik; tekan "Impor artikel
-publik" agar artikel itu tersimpan dan dapat diedit atau diterbitkan melalui admin. Situs admin dan
-publik harus memakai project Supabase yang sama agar perubahan tersinkron.
-Setelah artikel mulai dikelola dari admin, bila tidak ada artikel terbit, blog publik juga kosong
-dan artikel bawaan tidak muncul kembali.
+Jika belum ada artikel terbit, admin dan blog publik tetap menampilkan artikel bawaan. Tombol
+"Impor artikel publik" menambahkan artikel bawaan ke database tanpa menggandakan slug yang sudah
+terbit. Situs admin dan publik harus memakai project Supabase yang sama agar perubahan tersinkron.
 
 Editor artikel memiliki pilihan font dan ukuran, warna teks/sorotan, tebal/miring/garis bawah/coret,
 judul, perataan, daftar, tautan, foto sampul, pratinjau, draf, dan terbitkan.
