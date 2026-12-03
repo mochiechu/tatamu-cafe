@@ -129,7 +129,7 @@ h3 { font: 400 1.15rem/1.25 var(--serif); }
 .stat b { font: 400 2.6rem/1 var(--serif); }
 .stat span { font-weight: 500; }
 .stat small { color: rgba(42, 31, 26, .65); }
-.stat.s1 { background: var(--pistachio); } .stat.s2 { background: var(--berry); } .stat.s3 { background: var(--latte); } .stat.s4 { background: #fff; }
+.stat.s1 { background: var(--berry); } .stat.s2 { background: var(--latte); } .stat.s3 { background: #fff; }
 .quick { margin-top: 24px; display: grid; gap: 14px; }
 .quick ol { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 6px; }
 

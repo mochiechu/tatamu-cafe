@@ -198,15 +198,12 @@
 
   // ── Ringkasan ──────────────────────────────────────────
   function gambarRingkasan() {
-    const aktif = menu.filter(m => m.tersedia).length;
-    const kat = menuCategories.length;
     const terbit = postPublishedTotal;
     const totalPosts = postAllTotal;
     $('#stats').innerHTML = `
-      <div class="stat s1"><b>${aktif}</b><span>Menu aktif</span><small>${menu.length - aktif} disembunyikan · ${kat} kategori</small></div>
-      <div class="stat s2"><b>${terbit}</b><span>Artikel terbit</span><small>${Math.max(0, totalPosts - terbit)} draf</small></div>
-      <div class="stat s3"><b>${esc(settings.jam_buka || '—')}–${esc(settings.jam_tutup || '—')}</b><span>Jam buka (WIB)</span><small>Setiap hari</small></div>
-      <div class="stat s4"><b style="font-size:1.4rem;line-height:1.2">${esc(settings.wa_number || '—')}</b><span>WhatsApp</span><small>Dipakai semua tombol chat</small></div>`;
+      <div class="stat s1"><b>${terbit}</b><span>Artikel terbit</span><small>${Math.max(0, totalPosts - terbit)} draf</small></div>
+      <div class="stat s2"><b>${esc(settings.jam_buka || '—')}–${esc(settings.jam_tutup || '—')}</b><span>Jam buka (WIB)</span><small>Setiap hari</small></div>
+      <div class="stat s3"><b style="font-size:1.4rem;line-height:1.2">${esc(settings.wa_number || '—')}</b><span>WhatsApp</span><small>Dipakai semua tombol chat</small></div>`;
   }
 
   // ── Menu ───────────────────────────────────────────────
