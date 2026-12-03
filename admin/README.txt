@@ -41,8 +41,9 @@ SETUP SUPABASE
    sebelum @ pada email sampai username-nya diperbarui di menu Akun admin.
 
 Menu yang ditambah atau diedit dari admin disimpan ke tabel Supabase `menu_items`, yang juga
-dibaca situs publik. Jika tabel menu masih kosong, admin menampilkan daftar bawaan situs; tekan
-"Impor menu publik" sekali agar daftar itu tersimpan, lalu kelola menu secara manual dari admin.
+dibaca situs publik. Jika tabel menu kosong, admin menampilkan daftar bawaan situs. Jika sebagian
+menu bawaan belum ada, tombol "Lengkapi menu bawaan" menambahkan hanya menu yang hilang tanpa
+mengubah menu tersimpan.
 Jika admin berada di dalam project situs, konfigurasi Supabase root dipakai bersama agar data
 admin dan publik tidak terpisah. Setelah menu mulai dikelola dari admin, mengosongkan menu juga
 mengosongkan menu situs publik (tidak kembali ke daftar bawaan).

@@ -19,6 +19,11 @@
   const SITE = (cfg.siteUrl && /^https?:\/\//i.test(cfg.siteUrl) ? cfg.siteUrl : LOCAL_SITE).replace(/\/+$/, '');
   const PH = ['ph-latte', 'ph-berry', 'ph-pistachio'];
   const ICON = {};
+  const menuKey = (category, name) => String(category || '').trim().toLowerCase() + '\u0000' + String(name || '').trim().toLowerCase();
+  const menuDefaultsMissing = items => {
+    const saved = new Set(items.map(item => menuKey(item.kategori, item.nama)));
+    return MENU_BAWAAN.filter(item => !saved.has(menuKey(item[0], item[1])));
+  };
 
   // Daftar menu Tatamu (dari foto menu) — untuk tombol "Impor menu bawaan".
   const MENU_BAWAAN = [
@@ -131,6 +136,7 @@
 
   let sb = null;
   let menu = [], posts = [], settings = {}, menuCategories = [];
+  let missingMenuDefaults = [];
   let menuUsesFallback = false;
   let publicPosts = [], postsUseFallback = false;
   let publicFallbackPosts = [], postCategories = [];
@@ -308,6 +314,7 @@
     if (preview) {
       menuUsesFallback = true;
       menu = menuBawaan();
+      missingMenuDefaults = [];
       posts = bacaPostsPratinjau();
       publicPosts = [];
       publicFallbackPosts = [];
@@ -347,6 +354,7 @@
     const gagal = m.error || p.error || s.error || allPostsCount.error || publishedPostsCount.error;
     if (gagal) toast('Gagal memuat data: ' + pesan(gagal) + ' (sudah menjalankan schema.sql?)', true);
     menuUsesFallback = !m.error && Array.isArray(m.data) && m.data.length === 0 && settings.menu_managed !== 'true';
+    missingMenuDefaults = !m.error && Array.isArray(m.data) ? menuDefaultsMissing(m.data) : [];
     menu = menuUsesFallback ? menuBawaan() : (m.data || []);
     posts = p.data || [];
     publicPosts = [];
@@ -418,8 +426,11 @@
     selCat.innerHTML = ['Semua', ...cats].map(c => `<option${c === pilih ? ' selected' : ''}>${esc(c)}</option>`).join('');
     $('#kat-list').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
     const readOnlyMenu = preview || menuUsesFallback;
-    $('#btn-seed').hidden = !menuUsesFallback;
-    $('#btn-seed').disabled = preview;
+    $('#btn-seed').hidden = missingMenuDefaults.length === 0;
+    $('#btn-seed').textContent = menuUsesFallback
+      ? 'Impor menu bawaan'
+      : `Lengkapi menu bawaan (${missingMenuDefaults.length})`;
+    $('#btn-seed').disabled = preview || missingMenuDefaults.length === 0;
     $('#btn-menu-new').disabled = readOnlyMenu;
 
     const tampil = menu.filter(m => (selCat.value === 'Semua' || m.kategori === selCat.value) && (!q || (m.nama + ' ' + m.deskripsi).toLowerCase().includes(q)));
@@ -432,6 +443,8 @@
     const urut = [...new Set(menu.map(m => m.kategori))].filter(c => tampil.some(m => m.kategori === c));
     const note = menuUsesFallback
       ? `<p class="msg warn">${preview ? 'Pratinjau daftar menu bawaan situs; data belum disimpan.' : 'Daftar ini adalah menu bawaan situs. Impor ke Supabase untuk mengelola menu dari admin.'}</p>`
+      : missingMenuDefaults.length
+        ? `<p class="msg warn">${missingMenuDefaults.length} menu bawaan belum ada di database. Lengkapi untuk menambahkan yang hilang tanpa mengubah menu tersimpan.</p>`
       : '';
     $('#menu-list').innerHTML = note + urut.map(c => {
       const warna = PH[cats.indexOf(c) % 3];
@@ -523,20 +536,31 @@
   });
 
   $('#btn-seed').addEventListener('click', async () => {
-    if (preview || !menuUsesFallback) return;
-    if (!confirm('Impor ' + MENU_BAWAAN.length + ' menu Tatamu lengkap beserta harganya?')) return;
-    const rows = MENU_BAWAAN.map((m, i) => ({ kategori: m[0], nama: m[1], deskripsi: m[2], tag: m[3], harga: m[4], harga_ice: m[5], foto: '', tersedia: true, urutan: (i + 1) * 10 }));
+    if (preview || !missingMenuDefaults.length) return;
+    if (!confirm('Tambahkan ' + missingMenuDefaults.length + ' menu bawaan yang belum ada? Menu yang tersimpan tidak akan diubah.')) return;
+    const rows = missingMenuDefaults.map(m => ({
+      kategori: m[0],
+      nama: m[1],
+      deskripsi: m[2],
+      tag: m[3],
+      harga: m[4],
+      harga_ice: m[5],
+      foto: '',
+      tersedia: true,
+      urutan: (MENU_BAWAAN.indexOf(m) + 1) * 10,
+    }));
     const button = $('#btn-seed');
     button.disabled = true;
     try {
-      await tandaiDikelola('menu_managed');
       const { error } = await sb.from('menu_items').insert(rows);
       if (error) throw error;
-      toast('Menu bawaan diimpor.'); await muatSemua();
+      await muatSemua();
+      await tandaiDikelola('menu_managed');
+      toast('Menu bawaan yang hilang berhasil ditambahkan.');
     } catch (error) {
       toast(pesan(error), true);
     } finally {
-      button.disabled = preview || !menuUsesFallback;
+      button.disabled = preview || missingMenuDefaults.length === 0;
     }
   });
 
